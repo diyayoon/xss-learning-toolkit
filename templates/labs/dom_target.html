@@ -19,23 +19,35 @@
   </main>
   <script>
     (function () {
-      const rawValue = window.location.hash.slice(1);
-      let input = rawValue;
-      try {
-        input = decodeURIComponent(rawValue);
-      } catch (_error) {
-        // Keep the raw value if the fragment contains malformed encoding.
-      }
       const output = document.getElementById("result");
-      const mode = {{ mode | tojson }};
-      if (!input) return;
-      if (mode === "vulnerable") {
+      const placeholder = output.firstElementChild;
+
+      function readSource() {
+        const rawValue = window.location.hash.slice(1);
+        try {
+          return decodeURIComponent(rawValue).slice(0, 500);
+        } catch (_error) {
+          return rawValue.slice(0, 500);
+        }
+      }
+
+      function render() {
+        const input = readSource();
+        if (!input) {
+          output.replaceChildren(placeholder);
+          return;
+        }
+        {% if mode == 'vulnerable' %}
         // Intentionally unsafe sink for this isolated educational target.
         output.innerHTML = input;
-      } else {
+        {% else %}
         // Safe for a plain-text output requirement.
         output.textContent = input;
+        {% endif %}
       }
+
+      window.addEventListener("hashchange", render);
+      render();
     })();
   </script>
 </body>
