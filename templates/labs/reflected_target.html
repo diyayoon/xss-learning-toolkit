@@ -1,27 +1,118 @@
 <!doctype html>
-<html lang="en">
+<html lang="id">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Reflected XSS isolated target</title>
+  <title>Target Terisolasi — Reflected XSS</title>
   <style>
     *{box-sizing:border-box}body{margin:0;padding:24px;background:#f8fafc;color:#172033;font:14px/1.55 ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif}.target{max-width:640px;margin:0 auto}.target-label{font-size:10px;letter-spacing:.13em;font-weight:800;color:#64748b}.target h2{font-size:20px;margin:7px 0 5px;letter-spacing:-.03em}.target p{color:#64748b;margin:0 0 18px}.result{min-height:100px;background:#fff;border:1px solid #dbe4f0;border-radius:12px;padding:16px;overflow-wrap:anywhere}.empty{color:#94a3b8}.mode{display:inline-flex;padding:5px 9px;border-radius:999px;font-size:10px;letter-spacing:.06em;font-weight:800;margin-bottom:14px}.vulnerable{background:#fff1f2;color:#be123c}.secure{background:#ecfdf5;color:#047857}.target-foot{font-size:11px;color:#94a3b8;margin-top:13px}
+    body{font-size:15px;line-height:1.65}.target-label{font-size:12px}.mode{font-size:12px}.target-foot{font-size:12px;color:#667085}
+    .execution-indicator{margin:12px 0 0;padding:10px 12px;border:1px solid #dbeafe;border-radius:9px;background:#eff6ff;color:#1e40af;font-size:13px;font-weight:700}
+    .execution-indicator[data-state="success"]{border-color:#bbf7d0;background:#ecfdf5;color:#047857}
   </style>
+  <script>
+    (function () {
+      const feedbackChannel = "xss-learning-toolkit-lab-feedback";
+      const labType = "reflected";
+      const mode = {{ mode | tojson }};
+      const runId = new URLSearchParams(window.location.search).get("run");
+      let executionObserved = false;
+      let renderResult = null;
+
+      function sendFeedback(type, details) {
+        if (!runId) return;
+        parent.postMessage({
+          channel: feedbackChannel,
+          version: 1,
+          type,
+          labType,
+          mode,
+          runId,
+          ...details
+        }, "*");
+      }
+
+      window.reportLabExecution = function (event) {
+        if (
+          mode !== "vulnerable" ||
+          !event ||
+          event.type !== "error" ||
+          event.isTrusted !== true ||
+          !(event.target instanceof HTMLImageElement)
+        ) return;
+
+        executionObserved = true;
+        const indicator = document.getElementById("execution-indicator");
+        if (indicator) {
+          indicator.textContent = "Event error pada image teramati. JavaScript berhasil dijalankan.";
+          indicator.dataset.state = "success";
+        }
+        sendFeedback("execution", { eventType: "error", eventTarget: "img" });
+      };
+
+      function reportRender() {
+        const hasInput = {{ query | tojson }}.length > 0;
+        const output = document.getElementById("result");
+        const indicator = document.getElementById("execution-indicator");
+        const htmlRendered = hasInput && output.children.length > 0;
+        renderResult = { hasInput, htmlRendered };
+
+        if (executionObserved) {
+          indicator.textContent = "Event error pada image teramati. JavaScript berhasil dijalankan.";
+          indicator.dataset.state = "success";
+        } else if (mode === "secure") {
+          indicator.textContent = hasInput ? "Secure Mode: input ditampilkan sebagai teks." : "Secure Mode: tidak ada input untuk diuji.";
+        } else if (htmlRendered) {
+          indicator.textContent = "HTML berhasil dirender. Menunggu event JavaScript.";
+        } else {
+          indicator.textContent = hasInput ? "Tidak ada elemen HTML untuk memicu event." : "Tidak ada input untuk diuji.";
+        }
+
+        sendFeedback("rendered", { hasInput, htmlRendered });
+      }
+
+      function reportLoad() {
+        if (mode === "vulnerable" && !executionObserved) {
+          const indicator = document.getElementById("execution-indicator");
+          if (!renderResult || !renderResult.hasInput) {
+            indicator.textContent = "Tidak ada input untuk diuji.";
+          } else if (renderResult.htmlRendered) {
+            indicator.textContent = "HTML berhasil dirender. Eksekusi JavaScript tidak teramati.";
+          } else {
+            indicator.textContent = "Tidak ada elemen HTML dengan eksekusi JavaScript teramati.";
+          }
+        }
+        sendFeedback("loaded", {});
+      }
+
+      if (document.readyState === "loading") {
+        document.addEventListener("DOMContentLoaded", reportRender, { once: true });
+      } else {
+        reportRender();
+      }
+      if (document.readyState === "complete") {
+        reportLoad();
+      } else {
+        window.addEventListener("load", reportLoad, { once: true });
+      }
+    })();
+  </script>
 </head>
 <body>
   <main class="target">
     <span class="mode {{ 'vulnerable' if mode == 'vulnerable' else 'secure' }}">{{ 'VULNERABLE IMPLEMENTATION' if mode == 'vulnerable' else 'SECURE IMPLEMENTATION' }}</span>
-    <div class="target-label">SEARCH PREVIEW</div>
-    <h2>Search results</h2>
-    <p>The training application reflects the value of the <code>q</code> query parameter.</p>
+    <div class="target-label">PRATINJAU PENCARIAN</div>
+    <h2>Hasil pencarian</h2>
+    <p>Aplikasi pelatihan ini menampilkan kembali nilai parameter kueri <code>q</code>.</p>
+    <div class="execution-indicator" id="execution-indicator" role="status" aria-live="polite">Menunggu hasil pengujian.</div>
     <div class="result" id="result">
       {% if query %}
         {% if mode == 'vulnerable' %}{{ query | safe }}{% else %}{{ query }}{% endif %}
       {% else %}
-        <span class="empty">No search input has been provided yet.</span>
+        <span class="empty">Belum ada input pencarian.</span>
       {% endif %}
     </div>
-    <div class="target-foot">Reflected XSS training target · isolated document</div>
+    <div class="target-foot">Target pelatihan Reflected XSS · dokumen terisolasi</div>
   </main>
 </body>
 </html>

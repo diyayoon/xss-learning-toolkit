@@ -63,17 +63,17 @@ def render_isolated_lab(template: str, **context):
 
 @app.get("/")
 def home():
-    return render_page("index.html", page_title="Home", active_page="home")
+    return render_page("index.html", page_title="Beranda", active_page="home")
 
 
 @app.get("/learn")
 def learn():
-    return render_page("learn.html", page_title="Learn XSS", active_page="learn")
+    return render_page("learn.html", page_title="Materi XSS", active_page="learn")
 
 
 @app.get("/labs")
 def labs():
-    return render_page("labs.html", page_title="Interactive Labs", active_page="labs")
+    return render_page("labs.html", page_title="Lab Interaktif", active_page="labs")
 
 
 @app.get("/labs/reflected")
@@ -86,11 +86,11 @@ def reflected_lab_page():
         lab_name="Reflected XSS",
         lab_number="LAB 01",
         lab_summary=(
-            "Explore how user-controlled data can be reflected by a server into an HTML response "
-            "without the correct output handling."
+            "Reflected XSS terjadi ketika input yang dikendalikan pengguna dikembalikan melalui "
+            "HTTP Response tanpa Output Encoding yang sesuai."
         ),
-        source_label="HTTP query parameter (?q=)",
-        sink_label="HTML response context",
+        source_label="HTTP Request query parameter (?q=)",
+        sink_label="HTML Response context",
         target_url="/lab/reflected/target",
     )
 
@@ -105,8 +105,8 @@ def dom_lab_page():
         lab_name="DOM-based XSS",
         lab_number="LAB 02",
         lab_summary=(
-            "Explore how client-side JavaScript can pass user-controlled URL data into an "
-            "unsafe DOM sink."
+            "DOM-based XSS terjadi ketika JavaScript sisi klien membaca data dari URL dan "
+            "mengirimkannya ke DOM sink yang tidak aman."
         ),
         source_label="URL fragment (location.hash)",
         sink_label="DOM rendering sink",
@@ -116,7 +116,7 @@ def dom_lab_page():
 
 @app.get("/mitigation")
 def mitigation():
-    return render_page("mitigation.html", page_title="Mitigation Guide", active_page="mitigation")
+    return render_page("mitigation.html", page_title="Panduan Mitigasi", active_page="mitigation")
 
 
 @app.get("/lab/reflected/target")
@@ -138,14 +138,14 @@ def dom_target():
 
 @app.errorhandler(413)
 def request_too_large(_error):
-    return render_page("error.html", page_title="Request too large", active_page="", code=413,
-                       message="The submitted request is larger than this training lab accepts."), 413
+    return render_page("error.html", page_title="Permintaan terlalu besar", active_page="", code=413,
+                       message="Permintaan yang dikirim melebihi batas ukuran yang diterima lab ini."), 413
 
 
 @app.errorhandler(404)
 def not_found(_error):
-    return render_page("error.html", page_title="Page not found", active_page="", code=404,
-                       message="The page you requested could not be found."), 404
+    return render_page("error.html", page_title="Halaman tidak ditemukan", active_page="", code=404,
+                       message="Halaman yang Anda cari tidak ditemukan."), 404
 
 
 if __name__ == "__main__":
