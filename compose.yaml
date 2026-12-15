@@ -1,0 +1,20 @@
+services:
+  xss-learning-toolkit:
+    build: .
+    container_name: xss-learning-toolkit
+    ports:
+      - "127.0.0.1:5000:5000"
+    read_only: true
+    tmpfs:
+      - /tmp
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    restart: "no"
+    networks:
+      - isolated-lab
+
+networks:
+  isolated-lab:
+    internal: true

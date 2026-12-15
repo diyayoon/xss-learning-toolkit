@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="page-hero compact-hero lab-page-hero"><div class="container page-hero-inner"><div><a class="back-link" href="{{ url_for('labs') }}">← All labs</a><div class="lab-title-row"><span class="lab-number">{{ lab_number }}</span><span class="lab-type-pill">{{ 'SERVER RESPONSE' if lab_type == 'reflected' else 'CLIENT-SIDE DOM' }}</span></div><h1>{{ lab_name }}<span>.</span></h1><p>{{ lab_summary }}</p></div><div class="page-hero-side"><span class="side-mark">{{ 'R' if lab_type == 'reflected' else 'D' }}</span><strong>Isolated training lab</strong><small>Local demonstration only.</small></div></div></section>
+
+<section class="container lab-workspace" data-lab-root data-lab-type="{{ lab_type }}" data-target-url="{{ target_url }}">
+  <div class="lab-workspace-header"><div><span class="section-kicker">INTERACTIVE DEMONSTRATION</span><h2>Test the same input in two modes.</h2><p>Switch between the intentionally vulnerable and secure implementation. The lab runs in a sandboxed frame separate from this page.</p></div><span class="isolated-badge"><span></span> SANDBOXED LAB</span></div>
+  <div class="lab-grid-layout">
+    <section class="lab-controls panel-card" aria-label="Lab controls">
+      <div class="panel-heading"><div><span class="panel-step">01</span><h3>Test configuration</h3></div><span class="panel-caption">INPUT & MODE</span></div>
+      <div class="field-group"><label>Implementation mode</label><div class="mode-switch" role="group" aria-label="Implementation mode"><button type="button" class="mode-button mode-vulnerable" data-mode-button="vulnerable" aria-pressed="false"><span class="mode-dot"></span> Vulnerable</button><button type="button" class="mode-button mode-secure active" data-mode-button="secure" aria-pressed="true"><span class="mode-dot"></span> Secure</button></div><div class="mode-description" data-mode-description>The secure implementation treats the supplied value as data rather than executable markup.</div></div>
+      <div class="field-group"><div class="label-row"><label for="lab-input">Test input</label><span class="field-hint">Max 500 characters</span></div><textarea id="lab-input" class="lab-textarea" maxlength="500" spellcheck="false">Hello from XSS Learning Toolkit</textarea><div class="input-actions"><button type="button" class="text-button" data-sample-button>Insert safe demo input</button><button type="button" class="text-button muted" data-clear-button>Clear</button></div></div>
+      <button type="button" class="button button-primary run-button" data-run-button><span>▶</span> Run in isolated lab</button>
+      <div class="lab-safety-note"><span>ⓘ</span><p>The sample demonstrates a harmless alert inside the sandbox only. It does not send data anywhere. Keep the lab local.</p></div>
+    </section>
+
+    <section class="lab-output panel-card" aria-label="Lab output">
+      <div class="panel-heading"><div><span class="panel-step">02</span><h3>Browser preview</h3></div><span class="live-indicator"><i></i> LOCAL PREVIEW</span></div>
+      <div class="preview-browser"><div class="browser-top"><div class="browser-lights"><i></i><i></i><i></i></div><div class="browser-address"><span>◈</span> isolated-lab.local / {{ lab_type }}</div><span class="browser-menu">···</span></div><div class="preview-frame-wrap"><iframe title="{{ lab_name }} isolated demonstration" class="lab-frame" data-lab-frame sandbox="allow-scripts allow-modals" referrerpolicy="no-referrer"></iframe></div></div>
+      <div class="preview-footer"><span data-result-label>Ready to run a test</span><span class="preview-tag" data-preview-mode>SECURE MODE</span></div>
+      <div class="preview-hint">The preview is an isolated document. It cannot access the main page's DOM or same-origin storage.</div>
+    </section>
+  </div>
+
+  <div class="lab-analysis-grid">
+    <section class="panel-card analysis-card"><div class="panel-heading"><div><span class="panel-step">03</span><h3>Understand the data flow</h3></div></div><div class="flow-visual"><div><small>SOURCE</small><strong>{{ source_label }}</strong></div><span>→</span><div><small>SINK / CONTEXT</small><strong>{{ sink_label }}</strong></div></div><p class="analysis-copy">{% if lab_type == 'reflected' %}The server receives the query parameter and returns it in an HTML response. The output context determines whether the browser treats the value as text or markup.{% else %}Client-side JavaScript reads the URL fragment and sends that value to a DOM rendering API. The sink determines how the browser interprets the value.{% endif %}</p></section>
+    <section class="panel-card analysis-card"><div class="panel-heading"><div><span class="panel-step">04</span><h3>What to observe</h3></div></div><ul class="observe-list">{% if lab_type == 'reflected' %}<li>Inspect the request parameter in the browser URL.</li><li>Compare how the server response handles the same value.</li><li>Use DevTools Network to inspect the response.</li>{% else %}<li>Identify <code>location.hash</code> as the source.</li><li>Compare <code>innerHTML</code> with <code>textContent</code>.</li><li>Inspect the resulting DOM in DevTools.</li>{% endif %}</ul></section>
+  </div>
+  <div class="lab-bottom-actions"><a class="text-link" href="{{ url_for('mitigation') }}">Review mitigation techniques <span>→</span></a><a class="text-link" href="{{ url_for('learn') }}">Back to learning materials <span>→</span></a></div>
+</section>
+{% endblock %}

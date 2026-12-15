@@ -1,0 +1,4 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="container error-page"><span class="section-kicker">{{ code }} · ERROR</span><h1>Something went off track.</h1><p>{{ message }}</p><a class="button button-primary" href="{{ url_for('home') }}">Return home →</a></section>
+{% endblock %}
