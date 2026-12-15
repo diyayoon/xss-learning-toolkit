@@ -1,8 +1,7 @@
 import re
-
 import pytest
-
 from app import app
+from pathlib import Path
 
 
 @pytest.fixture
@@ -62,3 +61,8 @@ def test_dom_lab_page_points_to_dom_target(client):
     html = client.get("/labs/dom").get_data(as_text=True)
     assert 'data-target-url="/lab/dom/target"' in html
     assert 'data-lab-type="dom"' in html
+
+def test_sample_payload_quotes_the_onerror_attribute():
+    js = (Path(__file__).resolve().parent.parent / "static" / "js" / "app.js").read_text(encoding="utf-8")
+    line = next(l for l in js.splitlines() if "harmlessDemo =" in l)
+    assert 'onerror="' in line

@@ -26,7 +26,7 @@
   const previewMode = document.querySelector("[data-preview-mode]");
 
   let currentMode = "secure";
-  const harmlessDemo = "<img src=x onerror=alert('XSS demo executed inside the isolated lab')>";
+  const harmlessDemo = `<img src=x onerror="alert('XSS demo executed inside the isolated lab')">`;
 
   const modeCopy = {
     vulnerable: "Intentionally unsafe handling is active inside the isolated frame. Use only harmless training input.",
