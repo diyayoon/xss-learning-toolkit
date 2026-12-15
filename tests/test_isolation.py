@@ -68,3 +68,8 @@ def test_compose_binds_localhost_and_drops_privileges():
 def test_dockerfile_runs_as_non_root():
     text = (ROOT / "Dockerfile").read_text(encoding="utf-8")
     assert re.search(r"^USER\s+(?!root)\S+", text, re.M)
+
+def test_compose_network_is_not_internal():
+    # jaringan internal membuat port publish tidak bisa diakses dari host
+    text = (ROOT / "compose.yaml").read_text(encoding="utf-8")
+    assert "internal: true" not in text

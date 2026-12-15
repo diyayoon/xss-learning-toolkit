@@ -12,9 +12,14 @@ services:
     security_opt:
       - no-new-privileges:true
     restart: "no"
-    networks:
-      - isolated-lab
-
-networks:
-  isolated-lab:
-    internal: true
+    healthcheck:
+      test:
+        [
+          "CMD",
+          "python",
+          "-c",
+          "import urllib.request; urllib.request.urlopen('http://127.0.0.1:5000/')",
+        ]
+      interval: 30s
+      timeout: 5s
+      retries: 3
