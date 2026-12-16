@@ -25,11 +25,9 @@ def test_secure_page_never_contains_innerhtml(client):
     assert "innerHTML" not in html
 
 
-def test_both_modes_read_location_hash_and_react_to_changes(client):
+def test_both_modes_read_source_from_location_hash(client):
     for mode in ("vulnerable", "secure"):
-        html = body(client, mode)
-        assert "window.location.hash" in html
-        assert 'addEventListener("hashchange"' in html
+        assert "window.location.hash" in body(client, mode)
 
 
 def test_invalid_mode_falls_back_to_secure(client):

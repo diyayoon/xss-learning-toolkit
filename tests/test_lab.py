@@ -57,3 +57,69 @@ def test_lab_interface_uses_sandbox_without_same_origin():
     assert response.status_code == 200
     assert b'sandbox="allow-scripts allow-modals"' in response.data
     assert b"allow-same-origin" not in response.data
+
+
+# ---------------------------------------------------------------------------
+# Reflected XSS: behaviour tests (Workstream B)
+# ---------------------------------------------------------------------------
+
+DEMO_PAYLOAD = '<img src=x onerror="window.reportLabExecution(event)">'
+
+
+def _reflected(client, mode, payload):
+    return client.get(
+        "/lab/reflected/target",
+        query_string={"mode": mode, "q": payload},
+    )
+
+
+def test_reflected_same_input_differs_by_mode():
+    client = app.test_client()
+    vulnerable = _reflected(client, "vulnerable", DEMO_PAYLOAD)
+    secure = _reflected(client, "secure", DEMO_PAYLOAD)
+
+    # Vulnerable: markup reaches the HTML response unchanged.
+    assert DEMO_PAYLOAD.encode() in vulnerable.data
+
+    # Secure: the same input is HTML-escaped, no raw tag or raw handler.
+    assert DEMO_PAYLOAD.encode() not in secure.data
+    assert b"<img" not in secure.data
+    assert (
+        b"&lt;img src=x onerror=&#34;window.reportLabExecution(event)&#34;&gt;"
+        in secure.data
+    )
+
+
+def test_reflected_script_context_is_json_escaped_in_both_modes():
+    client = app.test_client()
+    payload = "</script><script>alert(1)</script>"
+    escaped = b"\\u003c/script\\u003e\\u003cscript\\u003ealert(1)\\u003c/script\\u003e"
+
+    for mode in ("vulnerable", "secure"):
+        response = _reflected(client, mode, payload)
+        assert escaped in response.data, mode
+
+    # Secure mode must not reflect a raw script element anywhere.
+    secure = _reflected(client, "secure", payload)
+    assert b"<script>alert(1)</script>" not in secure.data
+
+
+def test_reflected_input_is_truncated_to_500_chars():
+    client = app.test_client()
+    for mode in ("vulnerable", "secure"):
+        response = _reflected(client, mode, "A" * 600)
+        assert b"A" * 500 in response.data, mode
+        assert b"A" * 501 not in response.data, mode
+
+
+def test_reflected_isolation_headers_apply_to_both_modes():
+    client = app.test_client()
+    for mode in ("vulnerable", "secure"):
+        response = _reflected(client, mode, "test")
+        csp = response.headers.get("Content-Security-Policy", "")
+        assert "sandbox allow-scripts allow-modals" in csp, mode
+        assert "allow-same-origin" not in csp, mode
+        assert "default-src 'none'" in csp, mode
+        assert "connect-src 'none'" in csp, mode
+        assert "form-action 'none'" in csp, mode
+        assert response.headers.get("Cache-Control") == "no-store", mode
