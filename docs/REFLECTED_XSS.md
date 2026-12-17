@@ -133,12 +133,12 @@ curl -s --get --data-urlencode "q=$P" \
 
 Checklist pengujian browser (centang setelah dijalankan):
 
-- [ ] Vulnerable + tombol "Masukkan input demo aman": status HTML dan JavaScript menunjukkan eksekusi teramati.
-- [ ] Secure + input yang sama: payload tampil sebagai teks literal, tidak ada eksekusi.
-- [ ] DevTools Network: response vulnerable memuat `<img ...>` mentah, response secure memuat `&lt;img ...&gt;`.
-- [ ] DevTools Elements: `#result` pada vulnerable berisi elemen `<img>`, pada secure hanya text node.
-- [ ] Burp Repeater: mengubah `mode=vulnerable` ke `mode=secure` dengan `q` tetap menghasilkan response berbeda.
-- [ ] Console tidak menampilkan error kritis di luar pesan CSP yang diharapkan.
+- [x] Vulnerable + tombol "Masukkan input demo aman": status HTML dan JavaScript menunjukkan eksekusi teramati.
+- [x] Secure + input yang sama: payload tampil sebagai teks literal, tidak ada eksekusi.
+- [x] DevTools Network: response vulnerable memuat `<img ...>` mentah, response secure memuat `&lt;img ...&gt;`.
+- [x] DevTools Elements: `#result` pada vulnerable berisi elemen `<img>`, pada secure hanya text node.
+- [x] Burp Repeater: mengubah `mode=vulnerable` ke `mode=secure` dengan `q` tetap menghasilkan response berbeda.
+- [x] Console tidak menampilkan error kritis di luar pesan CSP yang diharapkan.
 
 ## 7. Keterbatasan
 
