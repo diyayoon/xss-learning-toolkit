@@ -1,39 +1,37 @@
 {% extends "base.html" %}
 {% block content %}
-<section class="page-hero compact-hero lab-page-hero"><div class="container page-hero-inner"><div><a class="back-link" href="{{ url_for('labs') }}">← Semua lab</a><div class="lab-title-row"><span class="lab-number">{{ lab_number }}</span><span class="lab-type-pill">{{ 'HTTP RESPONSE' if lab_type == 'reflected' else 'CLIENT-SIDE DOM' }}</span></div><h1>{{ lab_name }}<span>.</span></h1><p>{{ lab_summary }}</p></div><div class="page-hero-side"><span class="side-mark">{{ 'R' if lab_type == 'reflected' else 'D' }}</span><strong>Lab pelatihan terisolasi</strong><small>Hanya untuk demonstrasi lokal.</small></div></div></section>
+<section class="page-hero compact-hero lab-page-hero"><div class="container page-hero-inner"><div><a class="back-link" href="{{ url_for('labs') }}">← Semua lab</a><div class="lab-title-row"><span class="lab-number">{{ lab_number }}</span><span class="lab-type-pill">{{ 'HTTP RESPONSE' if lab_type == 'reflected' else 'CLIENT-SIDE DOM' }}</span></div><h1>{{ lab_name }}<span>.</span></h1><p>{{ lab_summary }}</p></div><div class="page-hero-side"><span class="side-mark">{{ 'R' if lab_type == 'reflected' else 'D' }}</span><strong>Lab terisolasi</strong><small>Latihan lokal saja.</small></div></div></section>
 
-<section class="container lab-workspace" data-lab-root data-lab-type="{{ lab_type }}" data-target-url="{{ target_url }}">
-  <div class="lab-workspace-header"><div><span class="section-kicker">DEMONSTRASI INTERAKTIF</span><h2>Uji input yang sama dalam dua mode.</h2><p>Beralih antara implementasi yang sengaja dibuat rentan dan implementasi aman. Lab berjalan dalam frame sandbox yang terpisah dari halaman ini.</p></div><span class="isolated-badge"><span></span> LAB SANDBOX</span></div>
+<section class="container lab-workspace" data-lab-root data-lab-type="{{ lab_type }}" data-target-url="{{ target_url }}" data-reveal="up">
+  <div class="lab-workspace-header"><div><span class="section-kicker">ALUR PENGUJIAN</span><h2>Bandingkan hasil dari input yang sama.</h2><p>Pilih mode, masukkan input, lalu jalankan.</p></div><ol class="lab-workflow" aria-label="Langkah pengujian"><li><span>01</span>Pilih mode</li><li><span>02</span>Masukkan input</li><li><span>03</span>Jalankan &amp; amati</li></ol></div>
   <div class="lab-grid-layout">
     <section class="lab-controls panel-card" aria-label="Kontrol lab">
-      <div class="panel-heading"><div><span class="panel-step">01</span><h3>Konfigurasi pengujian</h3></div><span class="panel-caption">INPUT & MODE</span></div>
-      <div class="field-group"><label>Mode implementasi</label><div class="mode-switch" role="group" aria-label="Mode implementasi"><button type="button" class="mode-button mode-vulnerable" data-mode-button="vulnerable" aria-pressed="false"><span class="mode-dot"></span> Vulnerable Mode</button><button type="button" class="mode-button mode-secure active" data-mode-button="secure" aria-pressed="true"><span class="mode-dot"></span> Secure Mode</button></div><div class="mode-description" data-mode-description>Secure Mode memperlakukan nilai yang diberikan sebagai data, bukan markup yang dapat dieksekusi.</div></div>
-      <div class="field-group"><div class="label-row"><label for="lab-input">Input pengujian</label><span class="field-hint">Maks. 500 karakter</span></div><textarea id="lab-input" class="lab-textarea" maxlength="500" spellcheck="false">Halo dari Toolkit Pembelajaran XSS</textarea><div class="input-actions"><button type="button" class="text-button" data-sample-button>Masukkan input demo aman</button><button type="button" class="text-button muted" data-clear-button>Hapus</button></div></div>
-      <button type="button" class="button button-primary run-button" data-run-button><span>▶</span> Jalankan di lab terisolasi</button>
-      <div class="lab-safety-note"><span>ⓘ</span><p>Ringkasan hasil dikirim secara lokal ke halaman ini melalui postMessage. Input tidak dikirim ke layanan eksternal. Gunakan lab secara lokal.</p></div>
+      <div class="panel-heading"><div><span class="panel-step">01</span><h3>Atur pengujian</h3></div></div>
+      <div class="field-group"><span id="mode-label" class="field-label">Mode implementasi</span><div class="mode-switch" role="group" aria-labelledby="mode-label"><button type="button" class="mode-button mode-vulnerable" data-mode-button="vulnerable" aria-pressed="false"><span class="mode-dot"></span> Vulnerable Mode</button><button type="button" class="mode-button mode-secure active" data-mode-button="secure" aria-pressed="true"><span class="mode-dot"></span> Secure Mode</button></div><div class="mode-description" data-mode-description>Bandingkan penanganan rentan dan aman di frame terisolasi.</div></div>
+      <div class="field-group input-focus-group"><div class="label-row"><label for="lab-input">Input pengujian</label><span class="field-hint">Maks. 500 karakter</span></div><textarea id="lab-input" class="lab-textarea" maxlength="500" spellcheck="false" aria-describedby="lab-input-help">&lt;img src=x onerror="window.reportLabExecution(event);alert('XSS berhasil dieksekusi')"&gt;</textarea><p id="lab-input-help" class="input-help">Alert hanya muncul di Vulnerable Mode setelah Anda menjalankan pengujian.</p><div class="input-actions"><button type="button" class="text-button" data-sample-button>Muat payload demo</button><button type="button" class="text-button muted" data-clear-button>Hapus input</button></div></div>
+      <button type="button" class="button button-primary run-button" data-run-button><span>▶</span> Jalankan perbandingan</button>
+      <details class="lab-safety-details"><summary>Detail isolasi lab</summary><p>Pratinjau berjalan dalam iframe sandbox terpisah dan tidak dapat mengakses DOM atau penyimpanan halaman utama. Ringkasan hasil dikirim secara lokal melalui postMessage; input tidak dikirim ke layanan eksternal. Gunakan aplikasi ini hanya secara lokal.</p></details>
     </section>
 
     <section class="lab-output panel-card" aria-label="Output lab">
-      <div class="panel-heading"><div><span class="panel-step">02</span><h3>Pratinjau browser</h3></div><span class="live-indicator"><i></i> PRATINJAU LOKAL</span></div>
+      <div class="panel-heading"><div><span class="panel-step">02</span><h3>Amati di browser</h3></div><span class="live-indicator"><i></i> FRAME LOKAL</span></div>
       <div class="preview-browser"><div class="browser-top"><div class="browser-lights"><i></i><i></i><i></i></div><div class="browser-address"><span>◈</span> lab-terisolasi.local / {{ lab_type }}</div><span class="browser-menu">···</span></div><div class="preview-frame-wrap"><iframe title="{{ lab_name }} — demonstrasi terisolasi" class="lab-frame" data-lab-frame sandbox="allow-scripts allow-modals" referrerpolicy="no-referrer"></iframe></div></div>
-      <div class="preview-footer"><span data-result-label>Pengujian belum dijalankan.</span><span class="preview-tag" data-preview-mode>Secure Mode</span></div>
-      <div class="execution-feedback" aria-label="Hasil pengujian">
+      <div class="execution-feedback lab-result-panel" aria-label="Hasil pengujian">
+        <div class="lab-result-heading"><div><span class="result-kicker">HASIL PENGUJIAN</span><strong data-result-label role="status" aria-live="polite" aria-atomic="true">Jalankan pengujian untuk melihat hasil.</strong></div><span class="preview-tag" data-preview-mode>Secure Mode</span><span class="sr-only" data-feedback-mode>Secure Mode</span></div>
         <dl class="execution-feedback-grid">
-          <div><dt>Mode implementasi</dt><dd data-feedback-mode>Secure Mode</dd></div>
           <div><dt>Panjang input</dt><dd data-input-length>0 karakter</dd></div>
           <div><dt>Status HTML</dt><dd data-html-status>Pengujian belum dijalankan.</dd></div>
           <div><dt>Status JavaScript</dt><dd data-js-status>Pengujian belum dijalankan.</dd></div>
         </dl>
-        <p data-feedback-explanation>Jalankan pengujian untuk melihat bagaimana input ditangani oleh lab.</p>
+        <details class="lab-result-details"><summary>Penjelasan teknis</summary><p data-feedback-explanation>Jalankan pengujian untuk melihat bagaimana input ditangani oleh lab.</p></details>
       </div>
-      <div class="preview-hint">Pratinjau ini adalah dokumen terisolasi. Dokumen tersebut tidak dapat mengakses DOM halaman utama atau penyimpanan dengan origin yang sama.</div>
     </section>
   </div>
 
-  <div class="lab-analysis-grid">
+  <details class="lab-technical-details"><summary>Alur data dan hal yang perlu diamati</summary><div class="lab-analysis-grid">
     <section class="panel-card analysis-card"><div class="panel-heading"><div><span class="panel-step">03</span><h3>Pahami alur data</h3></div></div><div class="flow-visual"><div><small>SOURCE</small><strong>{{ source_label }}</strong></div><span>→</span><div><small>SINK / CONTEXT</small><strong>{{ sink_label }}</strong></div></div><p class="analysis-copy">{% if lab_type == 'reflected' %}Server menerima HTTP Request parameter dan mengembalikannya melalui HTTP Response dalam konteks HTML. Output Encoding menentukan apakah browser memperlakukan nilai tersebut sebagai teks atau markup.{% else %}JavaScript di sisi klien membaca URL fragment dan mengirim nilainya ke DOM API. Sink menentukan cara browser menafsirkan nilai tersebut.{% endif %}</p></section>
     <section class="panel-card analysis-card"><div class="panel-heading"><div><span class="panel-step">04</span><h3>Hal yang perlu diamati</h3></div></div><ul class="observe-list">{% if lab_type == 'reflected' %}<li>Periksa HTTP Request parameter pada URL browser.</li><li>Bandingkan cara HTTP Response menangani nilai yang sama.</li><li>Gunakan tab Network di DevTools untuk memeriksa respons.</li>{% else %}<li>Kenali <code>location.hash</code> sebagai Source.</li><li>Bandingkan <code>innerHTML</code> dengan <code>textContent</code>.</li><li>Periksa hasil DOM Manipulation di DevTools.</li>{% endif %}</ul></section>
-  </div>
+  </div></details>
   <div class="lab-bottom-actions"><a class="text-link" href="{{ url_for('mitigation') }}">Pelajari teknik mitigasi <span>→</span></a><a class="text-link" href="{{ url_for('learn') }}">Kembali ke materi pembelajaran <span>→</span></a></div>
 </section>
 {% endblock %}

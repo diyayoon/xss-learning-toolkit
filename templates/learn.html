@@ -1,23 +1,184 @@
 {% extends "base.html" %}
 {% block content %}
-<section class="page-hero">
-  <div class="container page-hero-inner"><div><span class="section-kicker">MATERI PEMBELAJARAN</span><h1>Pelajari dasar-dasar<br><span>XSS.</span></h1><p>Pengantar terstruktur tentang Cross-Site Scripting, mulai dari cara kerja browser hingga pola kerentanan yang umum.</p></div><div class="page-hero-side"><span class="side-mark">01</span><strong>Mulai dari konsep</strong><small>Lalu hubungkan dengan kode.</small></div></div>
+<section class="page-hero learning-page-hero">
+  <div class="container page-hero-inner" data-reveal="up">
+    <div>
+      <span class="section-kicker">MATERI PEMBELAJARAN</span>
+      <h1>Pelajari dasar-dasar<br><span>XSS.</span></h1>
+      <p>Kenali jenis XSS, ikuti alur datanya, lalu pelajari cara mencegahnya.</p>
+    </div>
+    <div class="page-hero-side"><span class="side-mark">01</span><strong>Mulai dari konsep</strong><small>Lalu hubungkan dengan kode.</small></div>
+  </div>
 </section>
-<section class="container content-layout">
-  <aside class="contents-card"><span class="section-kicker">DI HALAMAN INI</span><a href="#fundamentals">Apa itu XSS?</a><a href="#how-it-works">Cara kerjanya</a><a href="#types">Jenis-jenis XSS</a><a href="#source-sink">Sumber & sink</a><a href="#impact">Dampak</a><a href="#next-step">Lanjut ke lab</a></aside>
-  <article class="article-content">
-    <section id="fundamentals" class="article-section"><span class="section-kicker">01 / DASAR-DASAR</span><h2>Apa itu Cross-Site Scripting?</h2><p>Cross-Site Scripting (XSS) adalah kerentanan keamanan web yang terjadi ketika aplikasi memasukkan data tak tepercaya ke halaman dengan cara yang membuat browser menafsirkannya sebagai konten yang dapat dieksekusi. Penyerang dapat membuat kode berjalan dalam konteks halaman yang dilihat pengguna lain.</p><div class="info-callout"><span class="callout-icon">i</span><div><strong>Gagasan utamanya</strong><p>XSS bukan sekadar soal string yang mencurigakan. Yang penting adalah <em>di mana</em> data tak tepercaya dimasukkan dan <em>bagaimana</em> browser menafsirkannya.</p></div></div></section>
-    <section id="how-it-works" class="article-section"><span class="section-kicker">02 / MEKANISME</span><h2>Bagaimana XSS dapat terjadi?</h2><p>Aplikasi web menerima data dari pengguna, memprosesnya, lalu menampilkan konten di browser. Jika data tidak ditangani sesuai konteks output, browser dapat mem-parsing-nya sebagai HTML atau konten yang dapat menjalankan skrip, bukan sebagai teks biasa.</p><div class="process-flow"><div><span>01</span><strong>Input tak tepercaya</strong><small>URL, formulir, penyimpanan, atau sumber lain</small></div><b>→</b><div><span>02</span><strong>Penanganan tidak aman</strong><small>Encoding tidak ada atau DOM sink tidak aman</small></div><b>→</b><div><span>03</span><strong>Ditafsirkan browser</strong><small>Konten diproses dalam konteks halaman</small></div></div><p class="article-note">Alurnya berbeda untuk setiap jenis XSS. Lab di toolkit ini berfokus pada alur refleksi di server dan alur DOM di sisi klien.</p></section>
-    <section id="types" class="article-section"><span class="section-kicker">03 / JENIS YANG UMUM</span><h2>Tiga kategori XSS yang perlu diketahui</h2><div class="type-list"><div class="type-row"><span class="type-index">A</span><div><h3>Reflected Cross-Site Scripting (Reflected XSS)</h3><p>Reflected XSS terjadi ketika input yang dikendalikan pengguna dikembalikan melalui HTTP Response tanpa penanganan output yang sesuai. Pola ini sering terkait dengan parameter pada HTTP Request.</p><span class="type-tag">HTTP Response</span></div></div><div class="type-row"><span class="type-index">B</span><div><h3>Stored XSS</h3><p>Stored XSS terjadi ketika konten tak tepercaya disimpan oleh aplikasi, lalu ditampilkan kepada pengguna dalam konteks yang tidak aman. Contohnya komentar atau kolom profil.</p><span class="type-tag">Konten tersimpan</span></div></div><div class="type-row"><span class="type-index">C</span><div><h3>DOM-based XSS</h3><p>DOM-based XSS terjadi ketika JavaScript di sisi klien membaca data dari pengguna lalu menggunakannya dalam DOM Manipulation yang tidak aman. Alur data rentan ini dapat terjadi sepenuhnya di browser.</p><span class="type-tag">DOM sisi klien</span></div></div></div></section>
-    <section id="source-sink" class="article-section"><span class="section-kicker">04 / KONSEP PENTING</span><h2>Source and Sink</h2><p>Saat menganalisis DOM-based XSS dan DOM Manipulation, dua istilah ini sangat berguna:</p><div class="definition-grid"><div><span class="definition-label">SOURCE</span><h3>Asal data</h3><p>Contohnya <code>location.hash</code>, <code>location.search</code>, dan nilai lain yang dikendalikan pengguna.</p></div><div><span class="definition-label sink-label">SINK</span><h3>Tempat data digunakan</h3><p>Contohnya penetapan nilai ke <code>innerHTML</code> atau API lain yang menafsirkan string sebagai kode atau markup.</p></div></div><pre class="code-block"><code><span class="syntax-purple">const</span> input = location.hash.slice(<span class="syntax-yellow">1</span>);
+
+<section class="container learning-experience" data-learning-experience>
+  <div class="learning-toolbar" aria-label="Pilih mode belajar">
+    <div class="learning-mode-copy">
+      <span class="section-kicker">PILIH CARA BELAJAR</span>
+      <p id="learning-mode-description">Baca penjelasan lengkap dengan daftar isi dan contoh kode.</p>
+    </div>
+    <div class="learning-mode-switch" role="group" aria-label="Mode belajar">
+      <button type="button" class="learning-mode-button is-active" data-learning-mode="read" aria-pressed="true">Mode Baca</button>
+      <button type="button" class="learning-mode-button" data-learning-mode="present" aria-pressed="false">Mode Presentasi</button>
+    </div>
+  </div>
+
+  <div class="learning-read-view" data-learning-view="read">
+    <div class="page-reading-progress" data-reading-progress aria-hidden="true"><span></span></div>
+    <section class="content-layout">
+      <aside class="contents-card" aria-label="Daftar isi materi">
+        <span class="section-kicker">DI HALAMAN INI</span>
+        <a href="#fundamentals" data-toc-link>Apa itu XSS?</a>
+        <a href="#how-it-works" data-toc-link>Cara kerjanya</a>
+        <a href="#types" data-toc-link>Jenis-jenis XSS</a>
+        <a href="#source-sink" data-toc-link>Source and Sink</a>
+        <a href="#impact" data-toc-link>Dampak</a>
+        <a href="#prevention" data-toc-link>Pencegahan</a>
+        <a href="#next-step" data-toc-link>Lanjut ke lab</a>
+      </aside>
+
+      <article class="article-content">
+        <section id="fundamentals" class="article-section learning-article-section" data-learning-section="fundamentals" data-toc-section data-reveal="up">
+          <span class="section-kicker">01 / DASAR-DASAR</span>
+          <h2>Apa itu Cross-Site Scripting?</h2>
+          <p>XSS muncul saat aplikasi membuat browser menafsirkan data tak tepercaya sebagai konten aktif dalam konteks halaman.</p>
+          <details class="learning-detail"><summary>Penjelasan lebih lengkap</summary><p>Cross-Site Scripting (XSS) adalah kerentanan keamanan web yang terjadi ketika aplikasi memasukkan data tak tepercaya ke halaman dengan cara yang membuat browser menafsirkannya sebagai konten yang dapat dieksekusi. Kode tersebut berjalan dalam konteks halaman yang dilihat pengguna lain.</p></details>
+          <div class="info-callout"><span class="callout-icon" aria-hidden="true">i</span><div><strong>Gagasan utama</strong><p>Periksa <em>sumber data</em>, <em>konteks output</em>, dan cara browser menafsirkannya.</p></div></div>
+        </section>
+
+        <section id="how-it-works" class="article-section learning-article-section" data-learning-section="how-it-works" data-toc-section data-reveal="up">
+          <span class="section-kicker">02 / MEKANISME</span>
+          <h2>Bagaimana XSS dapat terjadi?</h2>
+          <p>XSS dapat terjadi ketika data melewati aplikasi tanpa penanganan sesuai konteks, lalu mencapai sink yang membuat browser menafsirkannya sebagai markup atau skrip.</p>
+          <div class="process-flow" aria-label="Input, pemrosesan, sink, lalu interpretasi browser"><div><span>01</span><strong>Input</strong><small>URL, formulir, atau penyimpanan</small></div><b aria-hidden="true">→</b><div><span>02</span><strong>Pemrosesan</strong><small>Aplikasi mengolah data</small></div><b aria-hidden="true">→</b><div><span>03</span><strong>Output sink</strong><small>Nilai ditempatkan ke HTML atau DOM</small></div><b aria-hidden="true">→</b><div><span>04</span><strong>Browser</strong><small>Konten ditafsirkan sesuai konteks</small></div></div>
+          <details class="learning-detail"><summary>Kenapa alurnya bisa berbeda?</summary><p>Reflected XSS melibatkan data dari HTTP Request yang kembali melalui HTTP Response. Stored XSS melibatkan data yang disimpan sebelum ditampilkan. DOM-based XSS terjadi saat JavaScript sisi klien mengalirkan data dari Source ke Sink.</p></details>
+        </section>
+
+        <section id="types" class="article-section learning-article-section" data-learning-section="types" data-toc-section data-reveal="up">
+          <span class="section-kicker">03 / JENIS YANG UMUM</span>
+          <h2>Tiga kategori XSS yang perlu diketahui</h2>
+          <div class="type-list">
+            <div class="type-row"><span class="type-index">A</span><div><h3>Reflected XSS</h3><p>Data dari HTTP Request langsung dicerminkan melalui HTTP Response.</p><details class="learning-detail"><summary>Detail teknis</summary><p>Risiko muncul bila response menempatkan input ke konteks output tanpa penanganan yang sesuai.</p></details><span class="type-tag">HTTP Response</span></div></div>
+            <div class="type-row"><span class="type-index">B</span><div><h3>Stored XSS</h3><p>Data disimpan terlebih dahulu, lalu ditampilkan kepada pengguna.</p><details class="learning-detail"><summary>Detail teknis</summary><p>Konten seperti komentar atau profil menjadi XSS bila saat ditampilkan browser menafsirkannya dalam konteks yang tidak aman.</p></details><span class="type-tag">Konten tersimpan</span></div></div>
+            <div class="type-row"><span class="type-index">C</span><div><h3>DOM-based XSS</h3><p>JavaScript sisi klien mengalirkan data ke DOM sink yang tidak aman.</p><details class="learning-detail"><summary>Detail teknis</summary><p>Alur rentan ini terjadi di sisi klien saat Source seperti URL dipakai dalam DOM Manipulation yang menafsirkan string sebagai markup.</p></details><span class="type-tag">DOM sisi klien</span></div></div>
+          </div>
+        </section>
+
+        <section id="source-sink" class="article-section learning-article-section" data-learning-section="source-sink" data-toc-section data-reveal="up">
+          <span class="section-kicker">04 / KONSEP PENTING</span>
+          <h2>Source and Sink</h2>
+          <p>Lacak dari mana data berasal hingga tempat data dipakai.</p>
+          <div class="definition-grid"><div><span class="definition-label">SOURCE</span><h3>Asal data</h3><p>Contohnya <code>location.hash</code>, <code>location.search</code>, dan nilai lain yang dikendalikan pengguna.</p></div><div><span class="definition-label sink-label">SINK</span><h3>Tempat data digunakan</h3><p>Contohnya penetapan nilai ke <code>innerHTML</code> atau API lain yang menafsirkan string sebagai kode atau markup.</p></div></div>
+          <pre class="code-block"><code><span class="syntax-purple">const</span> input = location.hash.slice(<span class="syntax-yellow">1</span>);
 
 <span class="syntax-comment">// Tidak aman: menafsirkan nilai sebagai HTML</span>
 output.innerHTML = input;
 
 <span class="syntax-comment">// Lebih aman untuk teks biasa</span>
-output.textContent = input;</code></pre><p class="article-note">Gunakan <code>textContent</code> jika output yang diinginkan adalah teks biasa. API ini bukan pengganti universal untuk encoding sesuai konteks atau sanitasi HTML di setiap situasi.</p></section>
-    <section id="impact" class="article-section"><span class="section-kicker">05 / MENGAPA INI PENTING</span><h2>Potensi dampak</h2><p>Bergantung pada konteks aplikasi dan perlindungan browser, XSS dapat memungkinkan tindakan yang tidak diinginkan dalam konteks halaman pengguna, mengubah konten halaman, atau membuka informasi yang dapat diakses skrip. Dampak sebenarnya bergantung pada desain dan kontrol keamanan aplikasi.</p><div class="impact-points"><span>Konten halaman yang menyesatkan</span><span>Tindakan dalam konteks sesi pengguna</span><span>Paparan data yang dapat diakses skrip</span></div></section>
-    <section id="next-step" class="next-step-card"><div><span class="section-kicker">PRAKTIKKAN KONSEPNYA</span><h2>Siap memeriksa alur XSS?</h2><p>Buka lab terkendali untuk membandingkan implementasi yang rentan dan aman.</p></div><a class="button button-primary" href="{{ url_for('labs') }}">Buka lab interaktif →</a></section>
-  </article>
+output.textContent = input;</code></pre>
+          <details class="learning-detail"><summary>Batasan Safe DOM APIs</summary><p>Gunakan <code>textContent</code> jika output yang diinginkan adalah teks biasa. API ini bukan pengganti universal untuk encoding sesuai konteks atau sanitasi HTML di setiap situasi.</p></details>
+        </section>
+
+        <section id="impact" class="article-section learning-article-section" data-learning-section="impact" data-toc-section data-reveal="up">
+          <span class="section-kicker">05 / MENGAPA INI PENTING</span>
+          <h2>Potensi dampak</h2>
+          <p>Dampak XSS bergantung pada konteks halaman, hak akses skrip, dan kontrol keamanan aplikasi.</p>
+          <div class="impact-points"><span>Konten halaman yang menyesatkan</span><span>Tindakan dalam konteks sesi pengguna</span><span>Paparan data yang dapat diakses skrip</span></div>
+          <details class="learning-detail"><summary>Memahami kemungkinan dampak</summary><p>XSS dapat mengubah konten halaman, memicu tindakan yang tersedia dalam konteks pengguna, atau membuka informasi yang dapat diakses skrip. Kemungkinan ini bukan hasil otomatis; dampak sebenarnya bergantung pada desain aplikasi dan perlindungan browser.</p></details>
+        </section>
+
+        <section id="prevention" class="article-section learning-article-section" data-learning-section="prevention" data-toc-section data-reveal="up">
+          <span class="section-kicker">06 / MEMBANGUN DENGAN AMAN</span>
+          <h2>Dasar pencegahan XSS</h2>
+          <p>Sesuaikan penanganan dengan konteks data dan gunakan perlindungan berlapis.</p>
+          <div class="prevention-list">
+            <div><span>01</span><div><strong>Output Encoding</strong><p>Encode output sesuai konteks—teks HTML, atribut, URL, atau konteks lain—agar data tetap diperlakukan sebagai data.</p></div></div>
+            <div><span>02</span><div><strong>Safe DOM APIs</strong><p>Untuk teks biasa, utamakan <code>textContent</code> dan hindari mengirim string tak tepercaya ke sink yang mem-parse HTML.</p></div></div>
+            <div><span>03</span><div><strong>HTML Sanitization</strong><p>Jika aplikasi memang perlu menerima HTML, gunakan sanitizer terpelihara yang dikonfigurasi sesuai konten yang diizinkan.</p></div></div>
+            <div><span>04</span><div><strong>Content Security Policy (CSP)</strong><p>Gunakan CSP sebagai lapisan tambahan untuk membatasi skrip dan sumber daya; CSP tidak menggantikan penanganan output yang benar.</p></div></div>
+          </div>
+          <a class="text-link prevention-link" href="{{ url_for('mitigation') }}">Baca panduan mitigasi lengkap <span aria-hidden="true">→</span></a>
+        </section>
+
+        <section id="next-step" class="next-step-card learning-article-section" data-learning-section="next-step" data-toc-section data-reveal="up">
+          <div><span class="section-kicker">PRAKTIKKAN KONSEPNYA</span><h2>Siap memeriksa alur XSS?</h2><p>Buka lab terkendali untuk membandingkan implementasi yang rentan dan aman.</p></div>
+          <a class="button button-primary" href="{{ url_for('labs') }}">Buka lab interaktif <span aria-hidden="true">→</span></a>
+        </section>
+      </article>
+    </section>
+  </div>
+
+  <section class="learning-presentation" data-learning-view="present" aria-label="Presentasi materi XSS" hidden>
+    <div class="presentation-progress" aria-label="Kemajuan presentasi">
+      <div class="presentation-progress-top"><span class="section-kicker">MATERI XSS</span><span class="presentation-counter" data-slide-counter aria-live="polite">01 / 06</span></div>
+      <div class="presentation-progress-track" role="progressbar" aria-label="Kemajuan slide" aria-valuemin="1" aria-valuemax="6" aria-valuenow="1" data-slide-progress><span></span></div>
+    </div>
+
+    <div class="presentation-stack" data-presentation-stack tabindex="0" role="region" aria-label="Presentasi slide. Gunakan panah atas dan bawah untuk berpindah slide.">
+      <section class="presentation-slide is-visible" data-presentation-slide data-section-id="fundamentals" aria-label="Slide 01 dari 06">
+        <div class="slide-heading"><span class="slide-number">01</span><div><span class="section-kicker">DASAR-DASAR</span><h2>Apa itu Cross-Site Scripting?</h2></div></div>
+        <div class="slide-content slide-intro-grid"><div><p class="slide-lead">XSS terjadi ketika data tak tepercaya dimasukkan ke halaman dan browser menafsirkannya sebagai konten yang dapat dieksekusi.</p><p class="slide-body">Kode berjalan dalam konteks halaman yang dilihat pengguna. Risiko muncul dari cara aplikasi menangani data dan konteks tempat data ditampilkan.</p></div><div class="concept-visual" aria-label="Data tak tepercaya diproses dan ditafsirkan browser"><span class="visual-label">INTI KONSEP</span><div class="concept-quote">Data + konteks output menentukan cara browser menafsirkan konten.</div><div class="visual-rule"><span></span><small>DATA TAK TEPERCAYA</small></div></div></div>
+        <div class="slide-takeaway"><span>INTI</span><p>XSS bukan sekadar string mencurigakan. Perhatikan <strong>di mana</strong> data masuk dan <strong>bagaimana</strong> browser menafsirkannya.</p></div>
+      </section>
+
+      <section class="presentation-slide" data-presentation-slide data-section-id="how-it-works" aria-label="Slide 02 dari 06">
+        <div class="slide-heading"><span class="slide-number">02</span><div><span class="section-kicker">MEKANISME</span><h2>Bagaimana XSS bekerja</h2></div></div>
+        <p class="slide-lead slide-narrow">Perhatikan aliran data dari sumber sampai browser menafsirkan hasilnya.</p>
+        <div class="data-flow-diagram" aria-label="Alur data: input, pemrosesan aplikasi, sink, interpretasi browser">
+          <div class="flow-node"><span class="flow-node-number">01</span><strong>Input</strong><small>Data dari URL, formulir, atau penyimpanan</small></div><span class="flow-connector" aria-hidden="true">→</span>
+          <div class="flow-node"><span class="flow-node-number">02</span><strong>Pemrosesan</strong><small>Aplikasi mengolah data tak tepercaya</small></div><span class="flow-connector" aria-hidden="true">→</span>
+          <div class="flow-node flow-node-risk"><span class="flow-node-number">03</span><strong>Sink</strong><small>Nilai ditempatkan ke HTML atau DOM</small></div><span class="flow-connector" aria-hidden="true">→</span>
+          <div class="flow-node flow-node-browser"><span class="flow-node-number">04</span><strong>Interpretasi browser</strong><small>Konten ditafsirkan sesuai konteks</small></div>
+        </div>
+        <div class="slide-note"><strong>Yang perlu diperiksa</strong><span>Apakah data diperlakukan sebagai teks, atau diparse sebagai HTML dan konten yang dapat menjalankan skrip?</span></div>
+      </section>
+
+      <section class="presentation-slide" data-presentation-slide data-section-id="types" aria-label="Slide 03 dari 06">
+        <div class="slide-heading"><span class="slide-number">03</span><div><span class="section-kicker">JENIS YANG UMUM</span><h2>Tiga pola XSS</h2></div></div>
+        <p class="slide-lead slide-narrow">Perbedaannya terletak pada bagaimana data mencapai konteks yang rentan.</p>
+        <div class="type-card-grid presentation-type-grid">
+          <article class="presentation-type-card"><span class="type-index">A</span><span class="type-tag">HTTP RESPONSE</span><h3>Reflected XSS</h3><p>Input pada request langsung dimasukkan ke response yang dikirim kembali tanpa penanganan output yang sesuai.</p><div class="type-path"><span>Request</span><b aria-hidden="true">→</b><span>Response</span></div></article>
+          <article class="presentation-type-card"><span class="type-index">B</span><span class="type-tag">TERSIMPAN</span><h3>Stored XSS</h3><p>Konten tak tepercaya disimpan, lalu ditampilkan kemudian kepada pengguna dalam konteks yang tidak aman.</p><div class="type-path"><span>Simpan</span><b aria-hidden="true">→</b><span>Tampilkan</span></div></article>
+          <article class="presentation-type-card"><span class="type-index">C</span><span class="type-tag">DOM SISI KLIEN</span><h3>DOM-based XSS</h3><p>JavaScript sisi klien mengalirkan data dari source ke DOM sink yang tidak aman.</p><div class="type-path"><span>Source</span><b aria-hidden="true">→</b><span>DOM sink</span></div></article>
+        </div>
+      </section>
+
+      <section class="presentation-slide" data-presentation-slide data-section-id="source-sink" aria-label="Slide 04 dari 06">
+        <div class="slide-heading"><span class="slide-number">04</span><div><span class="section-kicker">KONSEP PENTING</span><h2>Source and Sink</h2></div></div>
+        <p class="slide-lead slide-narrow">Lacak asal data, lalu periksa tempat data digunakan.</p>
+        <div class="source-sink-flow"><div class="source-sink-card"><span class="definition-label">SOURCE</span><strong>Asal data</strong><p>Contoh: <code>location.hash</code> atau <code>location.search</code></p></div><span class="source-sink-arrow" aria-hidden="true">→</span><div class="source-sink-card sink-card"><span class="definition-label sink-label">SINK</span><strong>Tempat data digunakan</strong><p>Contoh: DOM API yang menafsirkan string sebagai markup</p></div></div>
+        <div class="sink-comparison"><div class="sink-example unsafe-example"><span>TINJAU DENGAN CERMAT</span><code>output.innerHTML = input;</code><small>String diparse sebagai HTML.</small></div><div class="sink-example safe-example"><span>TEKS BIASA</span><code>output.textContent = input;</code><small>Nilai dimasukkan sebagai teks.</small></div></div>
+        <p class="slide-footnote">Pilih API sesuai jenis output. <code>textContent</code> bukan pengganti universal untuk encoding sesuai konteks atau sanitasi HTML.</p>
+      </section>
+
+      <section class="presentation-slide" data-presentation-slide data-section-id="impact" aria-label="Slide 05 dari 06">
+        <div class="slide-heading"><span class="slide-number">05</span><div><span class="section-kicker">MENGAPA INI PENTING</span><h2>Potensi dampak</h2></div></div>
+        <p class="slide-lead slide-narrow">Dampak bergantung pada konteks aplikasi, akses skrip, dan kontrol keamanan yang tersedia.</p>
+        <div class="impact-card-grid">
+          <article><span class="impact-icon">01</span><h3>Integritas konten</h3><p>Konten halaman dapat diubah atau dibuat menyesatkan bagi pengguna.</p></article>
+          <article><span class="impact-icon">02</span><h3>Tindakan di halaman</h3><p>Skrip dapat melakukan tindakan yang tersedia dalam konteks halaman pengguna.</p></article>
+          <article><span class="impact-icon">03</span><h3>Informasi yang dapat diakses</h3><p>Informasi yang terbuka bagi skrip pada halaman berpotensi terpapar.</p></article>
+        </div>
+        <div class="impact-caveat"><span aria-hidden="true">i</span><p>Ini adalah kemungkinan, bukan hasil otomatis. Dampak nyata ditentukan oleh desain aplikasi dan perlindungannya.</p></div>
+      </section>
+
+      <section class="presentation-slide" data-presentation-slide data-section-id="prevention" aria-label="Slide 06 dari 06">
+        <div class="slide-heading"><span class="slide-number">06</span><div><span class="section-kicker">MEMBANGUN DENGAN AMAN</span><h2>Pencegahan XSS</h2></div></div>
+        <p class="slide-lead slide-narrow">Tangani data sesuai konteks dan gunakan perlindungan berlapis.</p>
+        <div class="prevention-card-grid">
+          <article><span>01</span><div><h3>Output Encoding</h3><p>Encode sesuai konteks output.</p></div></article>
+          <article><span>02</span><div><h3>Safe DOM APIs</h3><p>Gunakan <code>textContent</code> untuk teks biasa.</p></div></article>
+          <article><span>03</span><div><h3>HTML Sanitization</h3><p>Gunakan sanitizer terpelihara jika HTML diperlukan.</p></div></article>
+          <article><span>04</span><div><h3>Content Security Policy</h3><p>Tambahkan CSP sebagai lapisan perlindungan.</p></div></article>
+        </div>
+        <div class="slide-actions"><a class="button button-secondary" href="{{ url_for('mitigation') }}">Panduan Mitigasi <span aria-hidden="true">→</span></a><a class="button button-primary" href="{{ url_for('labs') }}">Coba Interactive Labs <span aria-hidden="true">→</span></a></div>
+      </section>
+    </div>
+
+    <div class="presentation-controls" aria-label="Navigasi slide">
+      <span class="keyboard-hint">Gunakan tombol atau tombol panah saat area slide dipilih.</span>
+      <div><button type="button" class="button button-secondary" data-slide-previous aria-label="Slide sebelumnya">← Sebelumnya</button><button type="button" class="button button-primary" data-slide-next aria-label="Slide berikutnya">Berikutnya →</button></div>
+    </div>
+  </section>
 </section>
 {% endblock %}

@@ -1,19 +1,55 @@
 {% extends "base.html" %}
 {% block content %}
-<section class="page-hero compact-hero"><div class="container page-hero-inner"><div><span class="section-kicker">CODING YANG AMAN</span><h1>Terapkan perlindungan<br><span>di dalam aplikasi.</span></h1><p>Pencegahan XSS bergantung pada penanganan data tak tepercaya sesuai konteks penggunaannya.</p></div><div class="page-hero-side"><span class="side-mark">03</span><strong>Perlindungan berlapis</strong><small>Mulai dengan penanganan output yang aman.</small></div></div></section>
-<section class="container content-layout mitigation-layout">
-  <aside class="contents-card"><span class="section-kicker">DI HALAMAN INI</span><a href="#encoding">Output Encoding</a><a href="#dom">DOM API yang aman</a><a href="#sanitize">HTML Sanitization</a><a href="#csp">Content Security Policy</a><a href="#checklist">Daftar periksa pengembang</a></aside>
+<section class="page-hero compact-hero mitigation-page-hero">
+  <div class="container page-hero-inner" data-reveal="up">
+    <div><span class="section-kicker">CODING YANG AMAN</span><h1>Terapkan perlindungan<br><span>di dalam aplikasi.</span></h1><p>Pencegahan XSS bergantung pada penanganan data tak tepercaya sesuai konteks penggunaannya.</p></div>
+    <div class="page-hero-side"><span class="side-mark">03</span><strong>Perlindungan berlapis</strong><small>Mulai dengan penanganan output yang aman.</small></div>
+  </div>
+</section>
+
+<div class="page-reading-progress" data-reading-progress aria-hidden="true"><span></span></div>
+<section class="container content-layout mitigation-layout" data-toc-page>
+  <aside class="contents-card" aria-label="Daftar isi panduan mitigasi"><span class="section-kicker">DI HALAMAN INI</span><a href="#encoding" data-toc-link>Output Encoding</a><a href="#dom" data-toc-link>DOM API yang aman</a><a href="#sanitize" data-toc-link>HTML Sanitization</a><a href="#csp" data-toc-link>Content Security Policy</a><a href="#checklist" data-toc-link>Daftar periksa pengembang</a></aside>
   <article class="article-content">
-    <section id="encoding" class="article-section"><span class="section-kicker">01 / LAPISAN PERTAMA PERLINDUNGAN</span><h2>Output Encoding sesuai konteks</h2><p>Output Encoding memastikan data tak tepercaya diperlakukan sebagai data, bukan markup atau konten yang dapat dieksekusi. Teknik yang dibutuhkan bergantung pada lokasi nilai dimasukkan, seperti teks HTML, atribut, URL, atau konteks JavaScript.</p><div class="comparison-grid"><div class="comparison-panel unsafe"><span class="comparison-label">POLA TIDAK AMAN</span><pre><code>element.innerHTML = userInput;</code></pre><p>Input tak tepercaya di-parse sebagai HTML.</p></div><div class="comparison-panel safe"><span class="comparison-label">LEBIH AMAN UNTUK TEKS BIASA</span><pre><code>element.textContent = userInput;</code></pre><p>Nilai dimasukkan sebagai teks, bukan HTML.</p></div></div><p class="article-note">Untuk HTML yang dirender server, gunakan autoescape framework dan jangan menandai nilai tak tepercaya sebagai aman. Periksa juga konteks output: escaping HTML saja tidak mengamankan semua konteks JavaScript, CSS, URL, atau atribut.</p></section>
-    <section id="dom" class="article-section"><span class="section-kicker">02 / PENANGANAN DI SISI KLIEN</span><h2>Utamakan DOM API yang aman</h2><p>Jika hasil yang diinginkan adalah teks biasa, pilih API yang tidak mem-parse string sebagai HTML. Hindari mengirim string tak tepercaya ke sink yang dapat mengeksekusi kode atau mem-parse HTML.</p><div class="code-note-grid"><div><strong>Utamakan</strong><p><code>textContent</code>, <code>createTextNode()</code>, dan penetapan properti yang aman sesuai jenis datanya.</p></div><div><strong>Tinjau dengan cermat</strong><p><code>innerHTML</code>, <code>outerHTML</code>, <code>insertAdjacentHTML</code>, <code>document.write</code>, dan API eksekusi kode dinamis.</p></div></div></section>
-    <section id="sanitize" class="article-section"><span class="section-kicker">03 / JIKA HTML MEMANG DIPERLUKAN</span><h2>Gunakan HTML Sanitization tepercaya</h2><p>Aplikasi terkadang memang mengizinkan sebagian HTML buatan pengguna, misalnya untuk deskripsi berformat. Untuk itu, gunakan sanitizer yang terpelihara dan dikonfigurasi sesuai tag serta atribut yang diizinkan aplikasi.</p><div class="info-callout"><span class="callout-icon">i</span><div><strong>Jangan membuat sanitizer sendiri</strong><p>Penggantian karakter sederhana mudah dilewati dan bisa melewatkan kasus yang bergantung pada konteks. Pilih pustaka yang terpelihara dengan baik dan perbarui secara berkala.</p></div></div></section>
-    <section id="csp" class="article-section"><span class="section-kicker">04 / LAPISAN TAMBAHAN</span><h2>Content Security Policy (CSP)</h2><p>Content Security Policy dapat membatasi skrip dan sumber daya yang boleh dimuat atau dijalankan halaman. Ini berguna sebagai perlindungan berlapis, tetapi tidak menggantikan Output Encoding yang benar, DOM API aman, atau HTML Sanitization.</p><pre class="code-block"><code>Content-Security-Policy:
+    <section id="encoding" class="article-section mitigation-section" data-toc-section data-reveal="up">
+      <span class="section-kicker">01 / LAPISAN PERTAMA PERLINDUNGAN</span><h2>Output Encoding sesuai konteks</h2>
+      <p>Output Encoding menjaga data tetap sebagai data pada konteks output yang dipilih.</p>
+      <div class="comparison-grid">
+        <div class="comparison-panel unsafe" data-reveal="up"><span class="comparison-label">POLA TIDAK AMAN</span><pre><code>element.innerHTML = userInput;</code></pre><p>Input tak tepercaya di-parse sebagai HTML.</p></div>
+        <div class="comparison-panel safe" data-reveal="up"><span class="comparison-label">LEBIH AMAN UNTUK TEKS BIASA</span><pre><code>element.textContent = userInput;</code></pre><p>Nilai dimasukkan sebagai teks, bukan HTML.</p></div>
+      </div>
+      <details class="learning-detail mitigation-detail"><summary>Perhatikan konteks output</summary><p>Untuk HTML yang dirender server, gunakan autoescape framework dan jangan menandai nilai tak tepercaya sebagai aman. Teknik yang dibutuhkan bergantung pada lokasi nilai dimasukkan, seperti teks HTML, atribut, URL, atau konteks JavaScript. Escaping HTML saja tidak mengamankan semua konteks tersebut.</p></details>
+    </section>
+
+    <section id="dom" class="article-section mitigation-section" data-toc-section data-reveal="up">
+      <span class="section-kicker">02 / PENANGANAN DI SISI KLIEN</span><h2>Utamakan DOM API yang aman</h2>
+      <p>Untuk teks biasa, gunakan API yang tidak mem-parse string sebagai HTML.</p>
+      <div class="code-note-grid"><div data-reveal="up"><strong>Utamakan</strong><p><code>textContent</code>, <code>createTextNode()</code>, dan penetapan properti yang aman sesuai jenis datanya.</p></div><div data-reveal="up"><strong>Tinjau dengan cermat</strong><p><code>innerHTML</code>, <code>outerHTML</code>, <code>insertAdjacentHTML</code>, <code>document.write</code>, dan API eksekusi kode dinamis.</p></div></div>
+    </section>
+
+    <section id="sanitize" class="article-section mitigation-section" data-toc-section data-reveal="up">
+      <span class="section-kicker">03 / JIKA HTML MEMANG DIPERLUKAN</span><h2>Gunakan HTML Sanitization tepercaya</h2>
+      <p>Jika aplikasi memang menerima HTML, sanitasi dengan pustaka tepercaya dan aturan yang sesuai.</p>
+      <details class="learning-detail mitigation-detail"><summary>Yang perlu diperhatikan</summary><p>Atur tag serta atribut yang diizinkan sesuai kebutuhan. Jangan membuat sanitizer sendiri: penggantian karakter sederhana mudah dilewati. Gunakan pustaka yang terpelihara dan perbarui secara berkala.</p></details>
+    </section>
+
+    <section id="csp" class="article-section mitigation-section" data-toc-section data-reveal="up">
+      <span class="section-kicker">04 / LAPISAN TAMBAHAN</span><h2>Content Security Policy (CSP)</h2>
+      <p>Content Security Policy (CSP) membatasi sumber daya dan skrip sebagai lapisan perlindungan tambahan.</p>
+      <pre class="code-block" data-reveal="up"><code>Content-Security-Policy:
   default-src 'self';
   object-src 'none';
   base-uri 'self';
-  frame-ancestors 'self';</code></pre><p class="article-note">CSP untuk produksi perlu dirancang dan diuji sesuai kebutuhan sumber daya aplikasi. Jangan menyalin kebijakan tanpa memahami dampaknya.</p></section>
-    <section id="checklist" class="article-section"><span class="section-kicker">05 / TINJAUAN SINGKAT</span><h2>Daftar periksa pengembang</h2><div class="checklist"><div><span>✓</span> Perlakukan semua data dari pengguna sebagai data tak tepercaya.</div><div><span>✓</span> Gunakan pengodean output sesuai konteks untuk hasil render server.</div><div><span>✓</span> Utamakan DOM API aman untuk teks biasa.</div><div><span>✓</span> Sanitasi HTML hanya jika input HTML memang diperlukan.</div><div><span>✓</span> Terapkan CSP sebagai lapisan keamanan tambahan.</div><div><span>✓</span> Uji fungsi dan perilaku keamanannya.</div></div></section>
-    <section class="next-step-card"><div><span class="section-kicker">TERAPKAN YANG SUDAH DIPELAJARI</span><h2>Bandingkan kedua implementasi.</h2><p>Kembali ke lab dan uji input yang sama dalam kedua mode.</p></div><a class="button button-primary" href="{{ url_for('labs') }}">Buka lab →</a></section>
+  frame-ancestors 'self';</code></pre>
+      <details class="learning-detail mitigation-detail"><summary>Batasan CSP</summary><p>CSP tidak menggantikan Output Encoding yang benar, DOM API aman, atau HTML Sanitization. Kebijakan untuk produksi perlu dirancang dan diuji sesuai kebutuhan sumber daya aplikasi; jangan menyalin kebijakan tanpa memahami dampaknya.</p></details>
+    </section>
+
+    <section id="checklist" class="article-section mitigation-section" data-toc-section data-reveal="up">
+      <span class="section-kicker">05 / TINJAUAN SINGKAT</span><h2>Daftar periksa pengembang</h2>
+      <div class="checklist"><div><span aria-hidden="true">✓</span> Perlakukan semua data dari pengguna sebagai data tak tepercaya.</div><div><span aria-hidden="true">✓</span> Gunakan pengodean output sesuai konteks untuk hasil render server.</div><div><span aria-hidden="true">✓</span> Utamakan DOM API aman untuk teks biasa.</div><div><span aria-hidden="true">✓</span> Sanitasi HTML hanya jika input HTML memang diperlukan.</div><div><span aria-hidden="true">✓</span> Terapkan CSP sebagai lapisan keamanan tambahan.</div><div><span aria-hidden="true">✓</span> Uji fungsi dan perilaku keamanannya.</div></div>
+    </section>
+
+    <section class="next-step-card" data-reveal="up"><div><span class="section-kicker">TERAPKAN YANG SUDAH DIPELAJARI</span><h2>Bandingkan kedua implementasi.</h2><p>Kembali ke lab dan uji input yang sama dalam kedua mode.</p></div><a class="button button-primary" href="{{ url_for('labs') }}">Buka lab <span aria-hidden="true">→</span></a></section>
   </article>
 </section>
 {% endblock %}
