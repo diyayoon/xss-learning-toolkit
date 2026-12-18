@@ -28,10 +28,120 @@
     </section>
   </div>
 
-  <details class="lab-technical-details"><summary>Alur data dan hal yang perlu diamati</summary><div class="lab-analysis-grid">
-    <section class="panel-card analysis-card"><div class="panel-heading"><div><span class="panel-step">03</span><h3>Pahami alur data</h3></div></div><div class="flow-visual"><div><small>SOURCE</small><strong>{{ source_label }}</strong></div><span>→</span><div><small>SINK / CONTEXT</small><strong>{{ sink_label }}</strong></div></div><p class="analysis-copy">{% if lab_type == 'reflected' %}Server menerima HTTP Request parameter dan mengembalikannya melalui HTTP Response dalam konteks HTML. Output Encoding menentukan apakah browser memperlakukan nilai tersebut sebagai teks atau markup.{% else %}JavaScript di sisi klien membaca URL fragment dan mengirim nilainya ke DOM API. Sink menentukan cara browser menafsirkan nilai tersebut.{% endif %}</p></section>
-    <section class="panel-card analysis-card"><div class="panel-heading"><div><span class="panel-step">04</span><h3>Hal yang perlu diamati</h3></div></div><ul class="observe-list">{% if lab_type == 'reflected' %}<li>Periksa HTTP Request parameter pada URL browser.</li><li>Bandingkan cara HTTP Response menangani nilai yang sama.</li><li>Gunakan tab Network di DevTools untuk memeriksa respons.</li>{% else %}<li>Kenali <code>location.hash</code> sebagai Source.</li><li>Bandingkan <code>innerHTML</code> dengan <code>textContent</code>.</li><li>Periksa hasil DOM Manipulation di DevTools.</li>{% endif %}</ul></section>
-  </div></details>
+  <section class="lab-learning-content" aria-labelledby="lab-learning-title">
+    <header class="lab-learning-heading" data-reveal="up">
+      <div>
+        <span class="section-kicker">PELAJARI MEKANISMENYA</span>
+        <h2 id="lab-learning-title">{% if lab_type == 'reflected' %}Pahami Mekanisme Reflected XSS{% else %}Pahami Mekanisme DOM-based XSS{% endif %}</h2>
+        <p>{% if lab_type == 'reflected' %}Reflected XSS terjadi saat input tak tepercaya diterima server lalu dipantulkan ke HTTP Response tanpa Output Encoding yang sesuai. Browser kemudian menafsirkan response menurut konteks HTML-nya.{% else %}DOM-based XSS terjadi saat JavaScript di sisi klien memproses data tak tepercaya lalu memasukkannya ke DOM melalui sink yang tidak aman. Alur rentannya berlangsung di dalam browser.{% endif %}</p>
+      </div>
+      <span class="lab-learning-index" aria-hidden="true">{% if lab_type == 'reflected' %}01{% else %}02{% endif %}</span>
+    </header>
+
+    <section class="lab-learning-flow" aria-labelledby="lab-flow-title" data-reveal="up">
+      <div class="lab-learning-section-heading">
+        <span class="section-kicker">VISUAL ALUR DATA</span>
+        <h3 id="lab-flow-title">{% if lab_type == 'reflected' %}Dari HTTP Request ke interpretasi browser{% else %}Dari URL fragment ke DOM sink{% endif %}</h3>
+      </div>
+      {% if lab_type == 'reflected' %}
+      <ol class="lab-data-flow lab-data-flow-reflected" role="list" aria-label="Alur Reflected XSS">
+        <li class="lab-flow-step"><span class="lab-flow-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><path d="M6 3v14l4-3 2.5 6 2.2-.9-2.6-6H18L6 3Z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></svg></span><span class="lab-flow-number" aria-hidden="true">01</span><h4>User Input</h4><p>Pengguna memasukkan nilai pengujian.</p></li>
+        <li class="lab-flow-step"><span class="lab-flow-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><path d="M4 7h15m-4-4 4 4-4 4M20 17H5m4-4-4 4 4 4" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span class="lab-flow-number" aria-hidden="true">02</span><h4>HTTP Request</h4><p>Browser mengirim query parameter <code>q</code>.</p></li>
+        <li class="lab-flow-step"><span class="lab-flow-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><rect x="4" y="4" width="16" height="6" rx="1.5" stroke="currentColor" stroke-width="1.7"/><rect x="4" y="14" width="16" height="6" rx="1.5" stroke="currentColor" stroke-width="1.7"/><path d="M8 7h.01M8 17h.01M12 7h5M12 17h5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg></span><span class="lab-flow-number" aria-hidden="true">03</span><h4>Server Processing</h4><p>Server menerima nilai dari parameter <code>q</code>.</p></li>
+        <li class="lab-flow-step"><span class="lab-flow-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><path d="M6 3.8h8l4 4V20H6V3.8Z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><path d="M14 4v4h4M9 12h6m-6 3h6" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg></span><span class="lab-flow-number" aria-hidden="true">04</span><h4>HTTP Response</h4><p>Nilai dipantulkan ke HTML response.</p></li>
+        <li class="lab-flow-step"><span class="lab-flow-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><rect x="3.5" y="4.5" width="17" height="15" rx="2" stroke="currentColor" stroke-width="1.7"/><path d="M3.5 9h17M7 6.8h.01M10 6.8h.01M8 13h3m2 0h3m-8 3h8" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg></span><span class="lab-flow-number" aria-hidden="true">05</span><h4>Browser</h4><p>Browser menafsirkan response sesuai konteks.</p></li>
+        <li class="lab-flow-step"><span class="lab-flow-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><path d="m8 8-4 4 4 4m8-8 4 4-4 4m-2-10-4 12" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span class="lab-flow-number" aria-hidden="true">06</span><h4>JavaScript</h4><p>Markup aktif dapat menjalankan kode di browser.</p></li>
+      </ol>
+      <div class="lab-context-strip" aria-label="Source, titik refleksi, dan interpretasi browser">
+        <div><span>INPUT SOURCE</span><strong>HTTP Request <code>q</code></strong><p>Nilai query dikirim ke server.</p></div>
+        <span class="lab-context-arrow" aria-hidden="true">&rarr;</span>
+        <div><span>REFLECTION POINT</span><strong>HTTP Response</strong><p>Server menempatkan nilai ke HTML response.</p></div>
+        <span class="lab-context-arrow" aria-hidden="true">&rarr;</span>
+        <div><span>BROWSER</span><strong>HTML parsing</strong><p>Browser menafsirkan response dan, pada konteks rentan, dapat menjalankan JavaScript.</p></div>
+      </div>
+      {% else %}
+      <ol class="lab-data-flow lab-data-flow-dom" role="list" aria-label="Alur DOM-based XSS">
+        <li class="lab-flow-step"><span class="lab-flow-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><path d="M6 3v14l4-3 2.5 6 2.2-.9-2.6-6H18L6 3Z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></svg></span><span class="lab-flow-number" aria-hidden="true">01</span><h4>User Input</h4><p>Nilai demo dimasukkan sebagai input.</p></li>
+        <li class="lab-flow-step"><span class="lab-flow-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><path d="M5 4v16m14-16v16M8 7h8M8 12h8M8 17h8" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg></span><span class="lab-flow-number" aria-hidden="true">02</span><h4>URL Fragment <code>#</code></h4><p>Nilai ditempatkan sesudah tanda <code>#</code>.</p></li>
+        <li class="lab-flow-step"><span class="lab-flow-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><path d="M5 5h14v14H5z" stroke="currentColor" stroke-width="1.7"/><path d="M8 9h8M8 12h5m-5 3h8" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg></span><span class="lab-flow-number" aria-hidden="true">03</span><h4>Source</h4><p>JavaScript membaca <code>location.hash</code>.</p></li>
+        <li class="lab-flow-step"><span class="lab-flow-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><path d="m8 8-4 4 4 4m8-8 4 4-4 4m-2-10-4 12" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span class="lab-flow-number" aria-hidden="true">04</span><h4>JavaScript</h4><p>Nilai fragmen dibaca di sisi klien.</p></li>
+        <li class="lab-flow-step"><span class="lab-flow-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><path d="M5 4h14v16H5z" stroke="currentColor" stroke-width="1.7"/><path d="M8 8h8m-8 4h5m-5 4h8" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg></span><span class="lab-flow-number" aria-hidden="true">05</span><h4>Sink: <code>innerHTML</code></h4><p>Nilai diparse sebagai HTML markup.</p></li>
+        <li class="lab-flow-step"><span class="lab-flow-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><rect x="3.5" y="4.5" width="17" height="15" rx="2" stroke="currentColor" stroke-width="1.7"/><path d="M3.5 9h17M7 6.8h.01M10 6.8h.01M8 13h8m-8 3h5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg></span><span class="lab-flow-number" aria-hidden="true">06</span><h4>DOM Update</h4><p>Browser membangun elemen di halaman.</p></li>
+        <li class="lab-flow-step"><span class="lab-flow-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><path d="m8 8-4 4 4 4m8-8 4 4-4 4m-2-10-4 12" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span class="lab-flow-number" aria-hidden="true">07</span><h4>JavaScript</h4><p>Handler pada markup dapat berjalan.</p></li>
+      </ol>
+      <div class="lab-source-sink-grid">
+        <article class="lab-mechanism-card lab-source-card"><span class="lab-mechanism-label">SOURCE</span><h4><code>location.hash</code></h4><p>JavaScript membaca data dari URL fragment. Fragment tidak dikirim ke server dalam HTTP Request; nilainya tersedia di browser.</p></article>
+        <article class="lab-mechanism-card lab-sink-card"><span class="lab-mechanism-label">VULNERABLE SINK</span><h4><code>innerHTML</code></h4><p>Nilai yang ditetapkan ke <code>innerHTML</code> diparse sebagai markup. Data tak tepercaya di sink ini dapat menyebabkan DOM-based XSS.</p><code class="lab-code-line">output.innerHTML = input;</code></article>
+        <article class="lab-mechanism-card lab-safe-card"><span class="lab-mechanism-label">SECURE ALTERNATIVE</span><h4><code>textContent</code></h4><p>Untuk teks biasa, <code>textContent</code> menampilkan nilai tanpa mem-parse-nya sebagai HTML markup.</p><code class="lab-code-line">output.textContent = input;</code></article>
+      </div>
+      <p class="lab-http-note"><strong>Perbedaan penting:</strong> alur DOM-based XSS terjadi di browser; URL fragment tidak menjadi bagian HTTP Request.</p>
+      {% endif %}
+    </section>
+
+    <section class="lab-mode-learning" aria-labelledby="lab-mode-learning-title" data-reveal="up">
+      <div class="lab-learning-section-heading"><span class="section-kicker">PERBANDINGAN IMPLEMENTASI</span><h3 id="lab-mode-learning-title">Vulnerable Mode vs Secure Mode</h3></div>
+      <div class="lab-mode-learning-grid">
+        <article class="lab-mode-learning-card lab-mode-learning-vulnerable"><span class="lab-mode-learning-label">VULNERABLE MODE</span>
+          {% if lab_type == 'reflected' %}<h4>Output dimasukkan ke response tanpa encoding</h4><p>Template menandai nilai dengan filter <code>safe</code>, sehingga markup dari input dipertahankan dan dapat ditafsirkan browser sebagai HTML.</p>
+          {% else %}<h4><code>innerHTML</code> menafsirkan string sebagai HTML</h4><p>Nilai dari <code>location.hash</code> dimasukkan ke sink yang mem-parse markup, sehingga elemen dan handler di dalam input dapat diproses browser.</p>{% endif %}
+        </article>
+        <article class="lab-mode-learning-card lab-mode-learning-secure"><span class="lab-mode-learning-label">SECURE MODE</span>
+          {% if lab_type == 'reflected' %}<h4>Jinja Autoescaping meng-encode output</h4><p>Dalam konteks teks HTML pada lab ini, autoescaping membuat input tetap ditampilkan sebagai teks, bukan markup HTML aktif.</p>
+          {% else %}<h4><code>textContent</code> memperlakukan nilai sebagai teks</h4><p>Input yang sama tidak diparse sebagai HTML markup karena implementasi menetapkannya sebagai konten teks.</p>{% endif %}
+        </article>
+      </div>
+      <p class="lab-feedback-note"><strong>Membaca status JavaScript:</strong> “berhasil dijalankan” berarti lab menerima konfirmasi eksekusi yang valid. “Tidak teramati” berarti tidak ada konfirmasi yang diterima; status itu sendiri bukan bukti universal bahwa eksekusi mustahil terjadi.</p>
+    </section>
+
+    <section class="lab-observation-guide" aria-labelledby="lab-observation-title" data-reveal="up">
+      <div class="lab-learning-section-heading"><span class="section-kicker">SAAT PENGUJIAN</span><h3 id="lab-observation-title">Apa yang Perlu Diamati</h3></div>
+      <ol class="lab-observation-list" role="list">
+        {% if lab_type == 'reflected' %}
+        <li><span aria-hidden="true">01</span><p>Periksa parameter <code>q</code> pada URL browser.</p></li>
+        <li><span aria-hidden="true">02</span><p>Buka DevTools Network dan periksa HTTP Request.</p></li>
+        <li><span aria-hidden="true">03</span><p>Periksa HTTP Response dan cara input dipantulkan.</p></li>
+        <li><span aria-hidden="true">04</span><p>Bandingkan Vulnerable Mode dan Secure Mode dengan input yang sama.</p></li>
+        <li><span aria-hidden="true">05</span><p>Amati HTML yang dirender serta status eksekusi JavaScript.</p></li>
+        {% else %}
+        <li><span aria-hidden="true">01</span><p>Periksa nilai di URL fragment sesudah tanda <code>#</code>.</p></li>
+        <li><span aria-hidden="true">02</span><p>Kenali <code>location.hash</code> sebagai Source.</p></li>
+        <li><span aria-hidden="true">03</span><p>Ikuti cara JavaScript membaca nilai di browser.</p></li>
+        <li><span aria-hidden="true">04</span><p>Kenali <code>innerHTML</code> sebagai vulnerable Sink.</p></li>
+        <li><span aria-hidden="true">05</span><p>Bandingkan DOM yang dirender dalam kedua mode.</p></li>
+        <li><span aria-hidden="true">06</span><p>Periksa status eksekusi JavaScript di hasil pengujian.</p></li>
+        {% endif %}
+      </ol>
+    </section>
+
+    <section class="lab-presenter-guide" aria-labelledby="lab-presenter-title" data-reveal="up">
+      <div class="lab-presenter-heading"><span class="section-kicker">PANDUAN SINGKAT</span><h3 id="lab-presenter-title">Panduan Demo</h3></div>
+      <div class="lab-presenter-content">
+        <ol class="lab-presenter-steps">
+          {% if lab_type == 'reflected' %}
+          <li><strong>Perkenalkan</strong><span>Input yang bergerak melalui HTTP Request dan HTTP Response.</span></li>
+          <li><strong>Tunjukkan</strong><span>Input pengujian, pilihan mode, tombol Jalankan, dan browser preview.</span></li>
+          <li><strong>Amati</strong><span>Parameter <code>q</code>, response di Network, hasil render, dan status JavaScript.</span></li>
+          <li><strong>Jelaskan</strong><span>Server memantulkan nilai; browser yang menafsirkan HTML response.</span></li>
+          {% else %}
+          <li><strong>Perkenalkan</strong><span>Alur data client-side dari URL fragment ke DOM.</span></li>
+          <li><strong>Tunjukkan</strong><span>Input pengujian, pilihan mode, tombol Jalankan, dan browser preview.</span></li>
+          <li><strong>Amati</strong><span>Fragment URL, DOM hasil, dan status JavaScript.</span></li>
+          <li><strong>Jelaskan</strong><span>Source <code>location.hash</code>, Sink <code>innerHTML</code>, dan alternatif <code>textContent</code>.</span></li>
+          {% endif %}
+        </ol>
+        <figure class="lab-presenter-script">
+          <figcaption>NARASI DEMO</figcaption>
+          <blockquote>{% if lab_type == 'reflected' %}Pada Reflected XSS, input pengguna dikirim melalui HTTP Request dan dipantulkan kembali oleh server dalam HTTP Response. Jika output tersebut tidak ditangani dengan aman, browser dapat menafsirkan input sebagai HTML dan menjalankan JavaScript.{% else %}Pada DOM-based XSS, JavaScript di sisi browser membaca data dari Source, dalam lab ini menggunakan location.hash. Data tersebut kemudian dimasukkan ke DOM melalui Sink yang tidak aman, yaitu innerHTML. Karena browser menafsirkan input sebagai HTML, input tidak tepercaya dapat menyebabkan JavaScript dieksekusi.{% endif %}</blockquote>
+        </figure>
+      </div>
+    </section>
+
+    <aside class="lab-learning-takeaway" aria-label="Kesimpulan singkat">
+      <span class="section-kicker">KESIMPULAN SINGKAT</span>
+      <p>{% if lab_type == 'reflected' %}Encode output sesuai konteks sebelum browser menafsirkan response sebagai HTML.{% else %}Hindari memasukkan data tak tepercaya ke HTML-parsing sink; gunakan <code>textContent</code> untuk teks biasa.{% endif %}</p>
+    </aside>
+  </section>
+
   <div class="lab-bottom-actions"><a class="text-link" href="{{ url_for('mitigation') }}">Pelajari teknik mitigasi <span>→</span></a><a class="text-link" href="{{ url_for('learn') }}">Kembali ke materi pembelajaran <span>→</span></a></div>
 </section>
 {% endblock %}

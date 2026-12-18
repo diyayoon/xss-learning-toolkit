@@ -191,7 +191,7 @@
       slides.forEach((slide, slideIndex) => {
         slide.setAttribute("aria-current", slideIndex === currentSlide ? "step" : "false");
       });
-      setActiveToc(slides[currentSlide].dataset.sectionId);
+      setActiveToc(slides[currentSlide].dataset.readingSection || slides[currentSlide].dataset.sectionId);
       if (!presentationView.hidden && currentSlide !== previousSlide) replaySlideEntrance(currentSlide);
     }
 
@@ -222,11 +222,15 @@
     }
 
     function matchingReadSection(sectionId) {
-      return readSections.find((section) => section.dataset.learningSection === sectionId)
+      const slide = slides.find((item) => item.dataset.sectionId === sectionId);
+      const readingSection = slide && slide.dataset.readingSection
+        ? slide.dataset.readingSection
+        : sectionId;
+      return readSections.find((section) => section.dataset.learningSection === readingSection)
         || readSections.find((section) => section.dataset.learningSection === "prevention");
     }
 
-    function scrollToSlide(index, focusSlide) {
+    function scrollToSlide(index) {
       const slide = slides[index];
       const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
       const progressBar = presentationView.querySelector(".presentation-progress");
@@ -243,16 +247,13 @@
         top: Math.max(0, targetTop),
         behavior: reducedMotion ? "auto" : "smooth"
       });
-      if (focusSlide) {
-        window.setTimeout(() => slide.focus({ preventScroll: true }), reducedMotion ? 0 : 360);
-      }
     }
 
-    function navigateToSlide(index, focusSlide = false) {
+    function navigateToSlide(index) {
       presentationScrollRequest += 1;
       const destination = Math.max(0, Math.min(index, slides.length - 1));
       updateSlideControls(destination);
-      scrollToSlide(destination, focusSlide);
+      scrollToSlide(destination);
     }
 
     function updateSlideFromViewport() {
@@ -303,7 +304,11 @@
     function setLearningMode(mode) {
       const scrollRequest = ++presentationScrollRequest;
       const showPresentation = mode === "present";
-      const destinationId = showPresentation ? sectionAtReadingPosition() : slides[currentSlide].dataset.sectionId;
+      const startSection = learningExperience.dataset.presentationStartSection;
+      const startsAtTop = Boolean(startSection) && window.scrollY <= 96;
+      const destinationId = showPresentation
+        ? (startsAtTop ? startSection : sectionAtReadingPosition())
+        : slides[currentSlide].dataset.sectionId;
       setActiveToc(destinationId);
 
       readView.hidden = showPresentation;
@@ -328,7 +333,7 @@
         if (activeSlideObserver) slides.forEach((slide) => activeSlideObserver.observe(slide));
         window.requestAnimationFrame(() => {
           if (scrollRequest !== presentationScrollRequest || presentationView.hidden || currentSlide !== targetIndex) return;
-          scrollToSlide(targetIndex, false);
+          scrollToSlide(targetIndex);
           window.requestAnimationFrame(updateSlideFromViewport);
         });
       } else {
@@ -350,7 +355,7 @@
 
     stack.addEventListener("keydown", (event) => {
       if (presentationView.hidden || event.altKey || event.ctrlKey || event.metaKey) return;
-      if (event.target.closest("a, button, input, textarea, select, [contenteditable='true']")) return;
+      if (event.target.closest("a, button, input, textarea, select, [contenteditable]:not([contenteditable='false'])")) return;
 
       let destination = currentSlide;
       if (event.key === "ArrowDown" || event.key === "PageDown") destination += 1;
@@ -360,7 +365,7 @@
       else return;
 
       event.preventDefault();
-      if (destination !== currentSlide) navigateToSlide(destination, true);
+      if (destination !== currentSlide) navigateToSlide(destination);
     });
 
     window.addEventListener("scroll", () => {
