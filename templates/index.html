@@ -2,58 +2,70 @@
 {% block content %}
 <section class="hero-section">
   <div class="container hero-grid">
-    <div class="hero-copy">
-      <div class="eyebrow"><span class="eyebrow-dot"></span> PEMBELAJARAN KEAMANAN WEB INTERAKTIF</div>
+    <div class="hero-copy" data-reveal="left">
+      <div class="eyebrow"><span class="eyebrow-dot" aria-hidden="true"></span> PEMBELAJARAN KEAMANAN WEB INTERAKTIF</div>
       <h1>Pahami Cross-Site Scripting (XSS).<br><span>Belajar melindungi.</span></h1>
-      <p class="hero-lead">Pelajari cara kerja Cross-Site Scripting, uji dalam lab terkendali, dan lihat bagaimana praktik coding yang aman dapat mencegahnya.</p>
+      <p class="hero-lead">Kenali pola XSS, bandingkan perilakunya di lab lokal, lalu pelajari cara mencegahnya.</p>
       <div class="hero-actions">
         <a class="button button-primary" href="{{ url_for('learn') }}">Mulai belajar <span aria-hidden="true">→</span></a>
-        <a class="button button-secondary" href="{{ url_for('labs') }}"><span class="play-icon">▷</span> Buka area praktik</a>
+        <a class="button button-secondary" href="{{ url_for('labs') }}"><span class="play-icon" aria-hidden="true">▷</span> Buka area praktik</a>
       </div>
-      <div class="hero-note"><span class="mini-shield">✓</span> Lab lokal · Demonstrasi aman · Tanpa target eksternal</div>
+      <div class="hero-note"><span class="mini-shield" aria-hidden="true">✓</span> Lab lokal · Demonstrasi aman · Tanpa target eksternal</div>
     </div>
-    <div class="hero-visual" aria-label="Ilustrasi ruang belajar keamanan web">
-      <div class="visual-orbit orbit-one"></div><div class="visual-orbit orbit-two"></div>
-      <div class="visual-card visual-card-main">
-        <div class="visual-window-bar"><span></span><span></span><span></span><small>lab-pembelajaran.local</small></div>
-        <div class="visual-code-label">PERMINTAAN → BROWSER → RESPONS</div>
-        <div class="visual-code"><span class="code-purple">const</span> <span class="code-blue">input</span> = <span class="code-yellow">userInput</span>;<br><span class="code-purple">const</span> <span class="code-blue">output</span> = document<br>&nbsp;&nbsp;.getElementById(<span class="code-green">"result"</span>);<br><br><span class="code-comment">// pilih DOM API yang aman</span><br><span class="code-blue">output</span>.textContent = <span class="code-yellow">input</span>;</div>
-        <div class="visual-status"><span class="status-check">✓</span><span><strong>Perenderan aman</strong><small>Input diperlakukan sebagai teks</small></span><span class="status-pill">TERLINDUNGI</span></div>
+
+    <div class="hero-visual" aria-label="Pratinjau interaktif kode XSS yang lebih aman" data-reveal="right">
+      <div class="visual-orbit orbit-one" aria-hidden="true"></div><div class="visual-orbit orbit-two" aria-hidden="true"></div>
+      <div class="visual-card visual-card-main" data-home-preview>
+        <div class="visual-window-bar"><span></span><span></span><span></span><small>pratinjau DOM</small></div>
+        <div class="visual-code-label">BANDINGKAN DOM API</div>
+        <div class="home-preview-controls" role="group" aria-label="Pilih pola DOM API untuk dipelajari">
+          <button type="button" data-home-preview-choice="unsafe" aria-pressed="false">innerHTML</button>
+          <button type="button" data-home-preview-choice="safe" aria-pressed="true">textContent</button>
+        </div>
+        <pre class="visual-code home-preview-code" data-home-preview-code aria-live="polite"><code>const input = userInput;
+output.textContent = input;</code></pre>
+        <div class="home-preview-sample"><span>CONTOH INPUT</span><code>&lt;strong&gt;Halo, pembelajar&lt;/strong&gt;</code></div>
+        <div class="visual-status" data-home-preview-status>
+          <span class="status-check" aria-hidden="true">✓</span>
+          <span><strong data-home-preview-title>Pratinjau aman</strong><small data-home-preview-note>Input digunakan sebagai teks biasa.</small></span>
+          <span class="status-pill" data-home-preview-pill>AMAN</span>
+        </div>
+        <p class="home-preview-caption">Contoh input hanya ditampilkan sebagai teks di sini; kode tidak dijalankan.</p>
       </div>
-      <div class="floating-tag tag-top"><span class="tag-icon tag-blue">&lt;/&gt;</span><span><strong>Belajar sambil praktik</strong><small>Contoh interaktif</small></span></div>
-      <div class="floating-tag tag-bottom"><span class="tag-icon tag-green">✓</span><span><strong>Pahami solusinya</strong><small>Vulnerable Mode vs. Secure Mode</small></span></div>
+      <div class="floating-tag tag-top"><span class="tag-icon tag-blue" aria-hidden="true">&lt;/&gt;</span><span><strong>Belajar sambil praktik</strong><small>Contoh interaktif</small></span></div>
+      <div class="floating-tag tag-bottom"><span class="tag-icon tag-green" aria-hidden="true">✓</span><span><strong>Pahami solusinya</strong><small>Vulnerable Mode vs. Secure Mode</small></span></div>
     </div>
   </div>
 </section>
 
-<section class="container intro-strip">
-  <div><span class="section-kicker">JALUR BELAJAR PRAKTIS</span><h2>Dari konsep dasar ke coding yang lebih aman.</h2><p>Pahami cara kerja XSS, lalu pelajari konsepnya melalui demonstrasi kecil yang terisolasi.</p></div>
+<section class="container intro-strip" data-reveal="up">
+  <div><span class="section-kicker">JALUR BELAJAR PRAKTIS</span><h2>Konsep, praktik, lalu perlindungan.</h2><p>Tiga langkah untuk memahami XSS dan mengurangi risikonya.</p></div>
   <div class="intro-metrics"><div><strong>02</strong><span>Lab interaktif</span></div><div><strong>03</strong><span>Jenis XSS dibahas</span></div><div><strong>01</strong><span>Panduan mitigasi</span></div></div>
 </section>
 
 <section class="section section-tinted">
   <div class="container">
-    <div class="section-heading"><div><span class="section-kicker">JELAJAHI TOOLKIT</span><h2>Semua kebutuhan belajar dalam satu tempat.</h2><p>Penjelasan singkat, praktik langsung, dan teknik pertahanan yang aplikatif.</p></div><a class="text-link" href="{{ url_for('learn') }}">Lihat jalur belajar <span>→</span></a></div>
+    <div class="section-heading" data-reveal="up"><div><span class="section-kicker">JELAJAHI TOOLKIT</span><h2>Pilih langkah berikutnya.</h2></div><a class="text-link" href="{{ url_for('learn') }}">Lihat materi <span aria-hidden="true">→</span></a></div>
     <div class="feature-grid">
-      <a class="feature-card" href="{{ url_for('learn') }}"><span class="feature-icon icon-blue">01</span><h3>Pelajari dasar-dasarnya</h3><p>Pahami apa itu XSS, cara browser memproses konten, dan alasan input tak tepercaya perlu ditangani dengan cermat.</p><span class="card-link">Baca materi <b>↗</b></span></a>
-      <a class="feature-card feature-card-highlight" href="{{ url_for('labs') }}"><span class="feature-icon icon-dark">02</span><h3>Praktik di lab terisolasi</h3><p>Pelajari Reflected XSS dan DOM-based XSS melalui contoh terkendali dengan perbandingan dua mode untuk input yang sama.</p><span class="card-link">Buka lab interaktif <b>↗</b></span></a>
-      <a class="feature-card" href="{{ url_for('mitigation') }}"><span class="feature-icon icon-green">03</span><h3>Pelajari cara melindungi aplikasi</h3><p>Bandingkan pola yang tidak aman dan lebih aman, serta pelajari encoding, DOM API aman, dan sanitasi.</p><span class="card-link">Jelajahi mitigasi <b>↗</b></span></a>
+      <a class="feature-card" href="{{ url_for('learn') }}" data-reveal="up"><span class="feature-icon icon-blue">01</span><h3>Pelajari dasar-dasarnya</h3><p>Pahami jenis XSS, alur data, dan Source &amp; Sink.</p><span class="card-link">Baca materi <b aria-hidden="true">↗</b></span></a>
+      <a class="feature-card feature-card-highlight" href="{{ url_for('labs') }}" data-reveal="up"><span class="feature-icon icon-dark">02</span><h3>Praktik di lab terisolasi</h3><p>Bandingkan Reflected XSS dan DOM-based XSS dengan input yang sama.</p><span class="card-link">Buka lab interaktif <b aria-hidden="true">↗</b></span></a>
+      <a class="feature-card" href="{{ url_for('mitigation') }}" data-reveal="up"><span class="feature-icon icon-green">03</span><h3>Pelajari cara melindungi aplikasi</h3><p>Kenali Output Encoding, Safe DOM APIs, sanitasi, dan CSP.</p><span class="card-link">Jelajahi mitigasi <b aria-hidden="true">↗</b></span></a>
     </div>
   </div>
 </section>
 
 <section class="container section learning-preview">
-  <div class="section-heading"><div><span class="section-kicker">JALUR BELAJAR</span><h2>Pelajari dalam empat langkah.</h2><p>Setiap topik melanjutkan topik sebelumnya, dari penyebab hingga cara melindungi.</p></div></div>
-  <div class="path-grid">
-    <div class="path-item"><span class="path-number">01</span><div><h3>Pahami cara kerja browser</h3><p>Parsing HTML, JavaScript, dan bagaimana data dari pengguna masuk ke halaman.</p></div></div>
-    <div class="path-item"><span class="path-number">02</span><div><h3>Kenali jenis-jenis XSS</h3><p>Bandingkan pola Reflected XSS, Stored XSS, dan DOM-based XSS.</p></div></div>
-    <div class="path-item"><span class="path-number">03</span><div><h3>Amati perilakunya</h3><p>Gunakan lab terisolasi untuk memeriksa Source, Sink, dan hasil Browser Rendering.</p></div></div>
-    <div class="path-item"><span class="path-number">04</span><div><h3>Terapkan perlindungan</h3><p>Gunakan penanganan output sesuai konteks dan DOM API yang lebih aman.</p></div></div>
-  </div>
+  <div class="section-heading" data-reveal="up"><div><span class="section-kicker">JALUR BELAJAR</span><h2>Empat langkah, dari alur ke mitigasi.</h2></div></div>
+  <ol class="learning-journey" aria-label="Urutan belajar XSS">
+    <li data-reveal="up"><span>01</span><strong>Pahami alur data</strong></li>
+    <li data-reveal="up"><span>02</span><strong>Kenali jenis XSS</strong></li>
+    <li data-reveal="up"><span>03</span><strong>Amati di lab</strong></li>
+    <li data-reveal="up"><span>04</span><strong>Terapkan mitigasi</strong></li>
+  </ol>
 </section>
 
-<section class="container bottom-cta">
-  <div><span class="section-kicker">SIAP MENJELAJAHI?</span><h2>Mulai dari konsep, akhiri dengan solusi.</h2><p>Pilih materi pembelajaran atau buka lab lokal untuk melihat konsepnya secara langsung.</p></div>
-  <a class="button button-primary" href="{{ url_for('labs') }}">Jelajahi lab <span>→</span></a>
+<section class="container bottom-cta" data-reveal="up">
+  <div><span class="section-kicker">SIAP MENCOBA?</span><h2>Lihat konsepnya bekerja.</h2><p>Bandingkan dua cara menangani input di lab lokal.</p></div>
+  <a class="button button-primary" href="{{ url_for('labs') }}">Jelajahi lab <span aria-hidden="true">→</span></a>
 </section>
 {% endblock %}
